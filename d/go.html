@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>아파트홈</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#475467;background:#f5f7fb}</style>
+<script src="/assets/slug.js?v=2"></script></head><body><p>우리 단지 화면으로 이동하는 중이에요…</p>
+<script>
+/* apt-home.co.kr/gy 는 입주민 가입, apt-home.co.kr/gy/t 는 강사 가입으로 보내요 */
+(function () {
+  var p = location.pathname.split('/').filter(Boolean), k = decodeURIComponent(p[0] || '').toLowerCase();
+  var id = (window.AH_SLUG_ID || {})[k];
+  if (!id) { location.replace('/'); return; }
+  var tr = (p[1] || '').toLowerCase() === 't';
+  try {
+    localStorage.setItem('apthome_pick_apt', id);
+    if (tr) localStorage.setItem('apthome_join', JSON.stringify({ role: 'trainer', apt: id, t: Date.now() }));
+  } catch (e) {}
+  location.replace('/#/a/' + encodeURIComponent(id));
+})();
+</script></body></html>
