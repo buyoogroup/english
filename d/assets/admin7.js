@@ -7,6 +7,7 @@
   const dg = (v) => String(v || '').replace(/\D/g, '');
   const nk = (v) => String(v || '').replace(/\s/g, '').toLowerCase();
   const tel = (v) => { const d = dg(v); return d.length === 11 ? d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : d.length === 10 ? d.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3') : String(v || ''); };
+  const COL = new Intl.Collator('ko', { numeric: true }), cmp = (a, b) => COL.compare(String(a || ''), String(b || ''));
   const aptNm = (id) => (byId('apartments', id) || {}).name || '';
 
   /* ---------- 달 계산 ---------- */
@@ -133,7 +134,7 @@
     });
     let list = [...people.values()];
     if (onlyOk) list = list.filter((o) => consentOf(o.u));
-    list.sort((x, y) => String(x.dong || '').localeCompare(String(y.dong || ''), 'ko', { numeric: true }) || String(x.ho || '').localeCompare(String(y.ho || ''), 'ko', { numeric: true }) || String(x.name).localeCompare(String(y.name), 'ko'));
+    list.sort((x, y) => cmp(x.dong, y.dong) || cmp(x.ho, y.ho) || cmp(x.name, y.name));
     return { scope, mode, month, list, tm, wWait, wCan, onlyOk };
   }
 
@@ -192,7 +193,7 @@
     const trainers = [...new Set(now.map((r) => r.p && r.p.instructor).filter(Boolean))];
     const dongho = (u && u.dong) ? `${u.dong}동 ${u.ho || ''}호` : (f.dong ? `${f.dong}동 ${f.ho || ''}호` : '-');
     const byM = new Map();
-    R.slice().sort((x, y) => String(y.month).localeCompare(String(x.month)) || String(y.a.createdAt || '').localeCompare(String(x.a.createdAt || ''))).forEach((r) => {
+    R.slice().sort((x, y) => (String(y.month) > String(x.month) ? 1 : String(y.month) < String(x.month) ? -1 : 0) || (String(y.a.createdAt || '') > String(x.a.createdAt || '') ? 1 : -1)).forEach((r) => {
       const k = r.month || ''; if (!byM.has(k)) byM.set(k, []); byM.get(k).push(r);
     });
     const ds = (s) => String(s || '').slice(0, 10).replace(/-/g, '.');
@@ -232,8 +233,8 @@
   };
   function copyModal() {
     const id = cur(), from = K.F('a7cpFrom', '') || thisM(), to = addM(from, 1);
-    const ps = L('liteProgs').filter((p) => p.aptId === id && progMonth(p) === from).sort((x, y) => (x.sort || 0) - (y.sort || 0) || String(x.name).localeCompare(String(y.name), 'ko'));
-    const apts = L('apartments').slice().sort((x, y) => (y.id === id) - (x.id === id) || String(x.name).localeCompare(String(y.name), 'ko'));
+    const ps = L('liteProgs').filter((p) => p.aptId === id && progMonth(p) === from).sort((x, y) => (x.sort || 0) - (y.sort || 0) || cmp(x.name, y.name));
+    const apts = L('apartments').slice().sort((x, y) => (y.id === id) - (x.id === id) || cmp(x.name, y.name));
     openModal('다음 달로 복사', `<form data-form="a7Copy" id="a7cpF" class="form">
       <p class="a-help" style="margin:0 0 12px">${icon('help', 16)} 고른 달의 수업을 다음 달 수업으로 한 번에 만들어요. 이름의 "${Number(from.slice(5))}월"은 "${Number(to.slice(5))}월"로, 신청 기간은 한 달 뒤로 바뀌어요. 신청자는 0명에서 시작하고, <b>숨김 상태</b>로 만들어지니 확인한 뒤 "보이기"를 눌러 주세요.</p>
       <label>어느 달 수업을 복사할까요<input type="month" name="from" value="${esc(from)}" data-change="a7CpFrom"></label>
@@ -251,7 +252,7 @@
     const id = cur(), ap = byId('apartments', id) || {}, m = K.F('a7cpFrom', '') || thisM();
     let ps = L('liteProgs').filter((p) => p.aptId === id && !p.hidden && progMonth(p) === m);
     if (!ps.length) { const nm = addM(thisM(), 1); const q = L('liteProgs').filter((p) => p.aptId === id && !p.hidden && progMonth(p) === nm); if (q.length) return (K.setF('a7cpFrom', nm), printSheet()); }
-    ps = ps.sort((x, y) => (x.sort || 0) - (y.sort || 0) || String(x.name).localeCompare(String(y.name), 'ko'));
+    ps = ps.sort((x, y) => (x.sort || 0) - (y.sort || 0) || cmp(x.name, y.name));
     if (!ps.length) return toast(`${mLabel(m)}에 보이는 수업이 없어요`, 'err');
     const sh = window.AH_SHORT && AH_SHORT[id];
     const url = sh ? location.origin + '/' + sh : location.origin + '/#/a/' + encodeURIComponent(id);
