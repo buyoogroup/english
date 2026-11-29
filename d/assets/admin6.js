@@ -197,7 +197,7 @@
     const a = s.a;
     const chips = [s.pend ? `<span class="a6-chip red">승인 대기 ${s.pend}명</span>` : '', s.newApps ? `<span class="a6-chip blue">새 신청 ${s.newApps}건</span>` : '', s.q ? `<span class="a6-chip amber">답할 문의 ${s.q}건</span>` : '', s.soon ? `<span class="a6-chip amber">마감 임박 ${s.soon}개</span>` : ''].join('');
     return `<section class="a6-dash">
-      <div class="a6-hd">${a.image ? `<img src="${esc(a.image)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${esc(a.name)}</b><small>${a.households ? Number(a.households).toLocaleString() + '세대' : ''}${a.address ? ' · ' + esc(a.address) : ''}</small></div></div>
+      <div class="a6-hd">${a.image ? `<img src="${esc(a.image)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${a.households ? Number(a.households).toLocaleString() + '세대' : '단지 현황'}</b><small>${esc(a.address || '')}</small></div></div>
       <div class="a6-badges">${chips || `<span class="a6-chip green">${icon('check', 14)} 지금 처리할 일 없음</span>`}</div>
       <div class="a6-st"><div><small>입주민</small><b>${s.mem}</b></div><div><small>이번 달 신청</small><b>${s.apps}</b></div><div><small>모집 중 수업</small><b>${s.open}</b></div><div class="${s.pend ? 'red' : ''}"><small>승인 대기</small><b>${s.pend}</b></div></div>
       <div class="a6-quick">
