@@ -186,11 +186,11 @@
     const name = (u && u.name) || f.name, phone = tel((u && u.phone) || f.phone);
     const tm = thisM(), nm = addM(tm, 1);
     const ok = R.filter((r) => r.a.status === 'applied');
-    const now = ok.filter((r) => r.month === tm || r.month === nm);
+    const now = ok.filter((r) => r.month === tm), nxt = ok.filter((r) => r.month === nm);
     const apts = [...new Set(R.map((r) => r.a.aptId).concat(u ? [u.aptId].concat((u.memberships || []).map((m) => m.aptId)) : []).filter(Boolean))];
     const role = u ? ({ admin: '관리자', trainer: '강사', resident: '입주민' }[u.role] || '입주민') : '앱 가입 전(신청 기록만 있음)';
     const months = [...new Set(ok.map((r) => r.month).filter(Boolean))];
-    const trainers = [...new Set(now.map((r) => r.p && r.p.instructor).filter(Boolean))];
+    const trainers = [...new Set(now.concat(nxt).map((r) => r.p && r.p.instructor).filter(Boolean))];
     const dongho = (u && u.dong) ? `${u.dong}동 ${u.ho || ''}호` : (f.dong ? `${f.dong}동 ${f.ho || ''}호` : '-');
     const byM = new Map();
     R.slice().sort((x, y) => (String(y.month) > String(x.month) ? 1 : String(y.month) < String(x.month) ? -1 : 0) || (String(y.a.createdAt || '') > String(x.a.createdAt || '') ? 1 : -1)).forEach((r) => {
@@ -207,7 +207,8 @@
           <div><small>단지</small><b>${apts.map((a) => esc(aptNm(a))).filter(Boolean).join(', ') || '-'}</b></div>
           <div><small>앱 가입일</small><b>${u && u.createdAt ? ds(u.createdAt) : '가입 전'}</b></div>
           <div><small>지금까지 수강</small><b>${ok.length}개 수업 · ${months.length}개월</b></div>
-          <div><small>지금 듣는 수업</small><b>${now.length ? now.map((r) => esc(r.name)).join(', ') : '없음'}</b></div>
+          <div><small>이번 달(${mLabel(tm)}) 수업</small><b>${now.length ? now.map((r) => esc(r.name)).join('<br>') : '없음'}</b></div>
+          <div><small>다음 달(${mLabel(nm)}) 신청</small><b>${nxt.length ? nxt.map((r) => esc(r.name)).join('<br>') : '아직 없음'}</b></div>
           <div><small>담당 강사</small><b>${trainers.length ? trainers.map(esc).join(', ') : '-'}</b></div>
           <div><small>대기·취소</small><b>대기 ${R.filter((r) => r.a.status === 'waiting').length}번 · 취소 ${R.filter((r) => r.a.status === 'cancelled').length}번</b></div>
         </div></div>
@@ -235,11 +236,13 @@
     const id = cur(), from = K.F('a7cpFrom', '') || thisM(), to = addM(from, 1);
     const ps = L('liteProgs').filter((p) => p.aptId === id && progMonth(p) === from).sort((x, y) => (x.sort || 0) - (y.sort || 0) || cmp(x.name, y.name));
     const apts = L('apartments').slice().sort((x, y) => (y.id === id) - (x.id === id) || cmp(x.name, y.name));
+    const have = L('liteProgs').filter((p) => p.aptId === id && progMonth(p) === to).length;
     openModal('다음 달로 복사', `<form data-form="a7Copy" id="a7cpF" class="form">
-      <p class="a-help" style="margin:0 0 12px">${icon('help', 16)} 고른 달의 수업을 다음 달 수업으로 한 번에 만들어요. 이름의 "${Number(from.slice(5))}월"은 "${Number(to.slice(5))}월"로, 신청 기간은 한 달 뒤로 바뀌어요. 신청자는 0명에서 시작하고, <b>숨김 상태</b>로 만들어지니 확인한 뒤 "보이기"를 눌러 주세요.</p>
+      <p class="a-help" style="margin:0 0 12px;display:block">${icon('help', 16)} 고른 달의 수업을 다음 달 수업으로 한 번에 만들어요. 이름의 "${Number(from.slice(5))}월"은 "${Number(to.slice(5))}월"로, 신청 기간은 한 달 뒤로 바뀌어요. 신청자는 0명에서 시작하고 숨김 상태로 만들어지니, 확인한 뒤 "보이기"를 눌러 주세요. 이미 같은 이름의 수업이 있으면 건너뛰어요.</p>
       <label>어느 달 수업을 복사할까요<input type="month" name="from" value="${esc(from)}" data-change="a7CpFrom"></label>
       <input type="hidden" name="to" value="${esc(to)}">
       <p style="margin:14px 0 6px;font-weight:800;font-size:16px">${mLabel(from)} 수업 ${ps.length}개 → ${mLabel(to)} 수업으로</p>
+      ${have ? `<p style="margin:0 0 8px;font-size:14.5px;color:#93370d;font-weight:700">이 단지에 ${mLabel(to)} 수업이 이미 ${have}개 있어요. 같은 이름은 새로 만들지 않아요.</p>` : ''}
       ${ps.length ? `<div class="a7-pick">${ps.map((p) => `<label><input type="checkbox" name="p_${esc(p.id)}" checked><span><b>${esc(bumpName(p.name, from, to))}</b><small>지금: ${esc(p.name)}${p.instructor ? ' · ' + esc(p.instructor) : ''}${p.schedule ? ' · ' + esc(p.schedule) : ''}</small></span></label>`).join('')}</div>`
         : `<div class="a7-empty" style="padding:20px">${mLabel(from)} 수업이 없어요. 위에서 다른 달을 골라 보세요.</div>`}
       <p style="margin:16px 0 6px;font-weight:800;font-size:16px">어느 단지에 만들까요 <small style="font-weight:600;color:#4b5b70">여러 단지를 고르면 같은 수업이 모두 만들어져요</small></p>
