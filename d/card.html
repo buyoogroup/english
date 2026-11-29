@@ -176,7 +176,7 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
 <div class="dim" id="dim"><div class="sheet" id="sheet"></div></div>
 <script src="/assets/config.js?v=2"></script>
 <script src="/assets/slug.js?v=1"></script>
-<script src="/assets/survey1.js?v=5"></script>
+<script src="/assets/survey1.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 (() => {
@@ -405,7 +405,7 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
         const j = await r.json(); if (!r.ok) throw new Error(j.error || '신청하지 못했어요');
         const w = j.status === 'waiting';
         openSheet(`<div class="ok ${w ? 'w' : ''}"><div class="ic">${w ? '⏳' : '✓'}</div><h3>${w ? `대기 ${j.waitingOrder}번으로 접수했어요` : '신청을 마쳤어요'}</h3>
-          <p class="sub">${esc(p.group ? p.group + ' · ' + optOf(p) : p.name)}${p.group && p.schedule ? '<br>' + esc(p.schedule) : ''}<br>${sv ? '설문도 함께 접수했어요. 고맙습니다.<br>' : ''}${w ? '자리가 나면 연락드릴게요.<br>지금 순번은 아래 <b>신청 내역 확인</b>에서 언제든 볼 수 있어요.' : '자세한 안내는 관리사무소에서 연락드려요.'}${j.pendingMember ? '<br><b>가입 확인 중이라, 관리사무소가 확인하면 신청이 확정돼요.</b>' : ''}</p></div>${!w ? payBox(p, ME.name + String(ME.phone || '').replace(/\D/g, '').slice(-4)) : ''}${instCta()}<button class="btn pri" data-a="close">확인</button>`);
+          <p class="sub">${esc(p.group ? p.group + ' · ' + optOf(p) : p.name)}${p.group && p.schedule ? '<br>' + esc(p.schedule) : ''}<br>${sv ? '설문도 함께 접수했어요. 고맙습니다.<br>' : ''}${w ? '자리가 나면 연락드릴게요.<br>지금 순번은 아래 <b>신청 내역 확인</b>에서 언제든 볼 수 있어요.' : '자세한 안내는 관리사무소에서 연락드려요.'}${j.pendingMember ? '<br><b>가입 확인 중이라, 관리사무소가 확인하면 신청이 확정돼요.</b>' : ''}</p></div>${!w ? payBox(p, ME.name + String(ME.phone || '').replace(/\D/g, '').slice(-4)) : ''}${instCta()}<section class="ad-slot wait" style="margin:14px 0 4px"><iframe src="/ad.html" title="쿠팡 추천 상품" scrolling="no" referrerpolicy="no-referrer-when-downgrade"></iframe><small>이 영역은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></section><button class="btn pri" data-a="close">확인</button>`);
         load();
       } catch (err) { $('#aErr').textContent = err.message; b.disabled = false; b.textContent = wait ? '대기 신청하기' : '신청하기'; }
     };
@@ -448,7 +448,7 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
 <script>
 /* 새 버전이 올라가 있으면 화면을 조용히 새로 불러와요(신청서를 쓰는 중에는 건드리지 않아요) */
 (function () {
-  const BUILD = 'b85';
+  const BUILD = 'b86';
   const busy = () => { const d = document.getElementById('dim'); return d && d.classList.contains('open'); };
   const chk = () => {
     if (busy()) return;
