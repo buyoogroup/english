@@ -61,7 +61,7 @@
 .a6-cur{font-size:13px;font-weight:800;color:#1677d2;background:#e0efff;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:2px}
 .a6-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .a6-st div{background:#f5f8fb;border-radius:12px;padding:10px 6px;text-align:center}
-.a6-st small{display:block;font-size:13.5px;font-weight:600;color:#4b5b70}
+.a6-st small{display:block;font-size:13.5px;font-weight:600;color:#4b5b70;white-space:nowrap}
 .a6-st b{display:block;margin-top:2px;font-size:21px;font-weight:800;color:#0f1d33}
 .a6-st div.red{background:#fff1ef}.a6-st div.red b{color:#d92d20}
 .a6-badges{display:flex;gap:6px;flex-wrap:wrap;min-height:0}
@@ -137,9 +137,9 @@
         <div class="t"><b>${esc(a.name)}${isCur ? '<span class="a6-cur">지금 관리 중</span>' : ''}</b><small>${a.households ? Number(a.households).toLocaleString() + '세대' : ''}${a.address ? ' · ' + esc(String(a.address).split(' ').slice(0, 3).join(' ')) : ''}</small></div></div>
       ${badges ? `<div class="a6-badges">${badges}</div>` : `<div class="a6-badges"><span class="a6-chip green">${icon('check', 14)} 처리할 일 없음</span></div>`}
       <div class="a6-st">
-        <div><small>가입 입주민</small><b>${s.mem}</b></div>
+        <div><small>입주민</small><b>${s.mem}</b></div>
         <div><small>이번 달 신청</small><b>${s.apps}</b></div>
-        <div><small>신청 받는 수업</small><b>${s.open}</b></div>
+        <div><small>모집 중 수업</small><b>${s.open}</b></div>
         <div class="${s.pend ? 'red' : ''}"><small>승인 대기</small><b>${s.pend}</b></div>
       </div>
       <button class="a6-main" data-act="a6Go" data-id="${id}" data-to="dashboard">${icon('building', 20)} 이 단지 관리하기 ${icon('right', 18)}</button>
@@ -158,7 +158,7 @@
     const only = K.F('a6only', false);
     const T = L.reduce((o, s) => { o.hh += Number(s.a.households) || 0; o.mem += s.mem; o.pend += s.pend; o.apps += s.apps; o.open += s.open; o.todo += s.todo; return o; }, { hh: 0, mem: 0, pend: 0, apps: 0, open: 0, todo: 0 });
     const todoL = L.filter((s) => s.todo > 0).sort((x, y) => y.todo - x.todo);
-    let list = L.slice().sort((x, y) => (y.todo - x.todo) || String(x.a.name).localeCompare(String(y.a.name), 'ko'));
+    let list = L.slice().sort((x, y) => (y.todo - x.todo) || ((y.a.id === c) - (x.a.id === c)) || (y.apps + y.open * 5 - x.apps - x.open * 5) || String(x.a.name).localeCompare(String(y.a.name), 'ko'));
     if (q) list = list.filter((s) => String(s.a.name).replace(/\s+/g, '').includes(q) || String(s.a.address || '').replace(/\s+/g, '').includes(q));
     if (only) list = list.filter((s) => s.todo > 0);
     const body = `
@@ -196,10 +196,8 @@
   }
 
   const R0 = Admin.render.bind(Admin);
-  Admin.render = function (t) {
-    if (t === 'all') { if (N._lastPage !== t) { N.navOpen = false; N._lastPage = t; } return decorate(page(), t); }
-    return decorate(R0(t), t);
-  };
+  if (window.Admin4 && Admin4.pages) Admin4.pages.all = page;
+  Admin.render = function (t) { return decorate(R0(t), t); };
 
   Object.assign(App.ACT, {
     a6Go(el) {
