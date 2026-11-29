@@ -58,7 +58,7 @@
 .a6-hd .t{min-width:0;flex:1}
 .a6-hd .t b{display:block;font-size:19px;font-weight:800;color:#0f1d33;line-height:1.3;word-break:keep-all}
 .a6-hd .t small{display:block;margin-top:3px;font-size:14.5px;color:#4b5b70}
-.a6-cur{font-size:13px;font-weight:800;color:#1677d2;background:#e0efff;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:2px}
+.a6-cur{display:inline-block;margin-bottom:4px;font-size:13px;font-weight:800;color:#1677d2;background:#e0efff;border-radius:999px;padding:3px 9px}
 .a6-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .a6-st div{background:#f5f8fb;border-radius:12px;padding:10px 6px;text-align:center}
 .a6-st small{display:block;font-size:13.5px;font-weight:600;color:#4b5b70;white-space:nowrap}
@@ -72,6 +72,17 @@
 .a6-link{display:flex;align-items:center;gap:8px;font-size:14.5px;color:#4b5b70;border-top:1px dashed #d5e4f2;padding-top:12px}
 .a6-link code{font-family:inherit;font-weight:800;color:#0f1d33;font-size:15px}
 .a6-link button{margin-left:auto;height:36px;padding:0 12px;border-radius:10px;border:1.5px solid #c9d9ea;background:#fff;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.a6-p-dashboard>.kpis{display:none}
+.a6-dash{background:#fff;border:1px solid #d5e4f2;border-radius:20px;padding:20px;margin-bottom:18px;display:flex;flex-direction:column;gap:16px}
+.a6-dash .a6-hd img,.a6-dash .a6-hd .ph{width:76px;height:76px}
+.a6-dash .a6-hd .t b{font-size:22px}
+.a6-dash .a6-st b{font-size:26px}
+.a6-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.a6-quick button,.a6-quick a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:84px;border-radius:16px;border:1.5px solid #c9d9ea;background:#f7fbff;color:#0f1d33;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer;position:relative}
+.a6-quick svg{color:#1677d2}
+.a6-quick i{position:absolute;top:8px;right:10px;font-style:normal;background:#d92d20;color:#fff;border-radius:999px;font-size:13px;padding:1px 8px}
+.a6-back{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:#1677d2;text-decoration:none;margin-bottom:6px}
+@media (max-width:900px){.a6-quick{grid-template-columns:repeat(2,1fr)}.a6-quick button,.a6-quick a{height:72px}}
 .a6-empty{padding:40px;text-align:center;color:#667085;background:#fff;border-radius:18px;font-size:16px}
 @media (max-width:900px){
  .a6-sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -134,7 +145,7 @@
     ].join('');
     return `<div class="a6-card ${isCur ? 'cur' : ''}">
       <div class="a6-hd">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : `<span class="ph"></span>`}
-        <div class="t"><b>${esc(a.name)}${isCur ? '<span class="a6-cur">지금 관리 중</span>' : ''}</b><small>${a.households ? Number(a.households).toLocaleString() + '세대' : ''}${a.address ? ' · ' + esc(String(a.address).split(' ').slice(0, 3).join(' ')) : ''}</small></div></div>
+        <div class="t">${isCur ? '<span class="a6-cur">지금 관리 중</span>' : ''}<b>${esc(a.name)}</b><small>${a.households ? Number(a.households).toLocaleString() + '세대' : ''}${a.address ? ' · ' + esc(String(a.address).split(' ').slice(0, 3).join(' ')) : ''}</small></div></div>
       ${badges ? `<div class="a6-badges">${badges}</div>` : `<div class="a6-badges"><span class="a6-chip green">${icon('check', 14)} 처리할 일 없음</span></div>`}
       <div class="a6-st">
         <div><small>입주민</small><b>${s.mem}</b></div>
@@ -181,6 +192,24 @@
     return K.shell('all', '전체 단지 한눈에', `<p class="a-help" style="margin:-8px 0 18px">${icon('help', 16)} 모든 단지를 한 화면에서 봐요. 단지 카드의 "이 단지 관리하기"를 누르면 그 단지만 따로 관리할 수 있어요.</p>` + body);
   }
 
+  function dash() {
+    const id = cur(), s = stats().find((x) => x.a.id === id); if (!s) return '';
+    const a = s.a;
+    const chips = [s.pend ? `<span class="a6-chip red">승인 대기 ${s.pend}명</span>` : '', s.newApps ? `<span class="a6-chip blue">새 신청 ${s.newApps}건</span>` : '', s.q ? `<span class="a6-chip amber">답할 문의 ${s.q}건</span>` : '', s.soon ? `<span class="a6-chip amber">마감 임박 ${s.soon}개</span>` : ''].join('');
+    return `<section class="a6-dash">
+      <div class="a6-hd">${a.image ? `<img src="${esc(a.image)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${esc(a.name)}</b><small>${a.households ? Number(a.households).toLocaleString() + '세대' : ''}${a.address ? ' · ' + esc(a.address) : ''}</small></div></div>
+      <div class="a6-badges">${chips || `<span class="a6-chip green">${icon('check', 14)} 지금 처리할 일 없음</span>`}</div>
+      <div class="a6-st"><div><small>입주민</small><b>${s.mem}</b></div><div><small>이번 달 신청</small><b>${s.apps}</b></div><div><small>모집 중 수업</small><b>${s.open}</b></div><div class="${s.pend ? 'red' : ''}"><small>승인 대기</small><b>${s.pend}</b></div></div>
+      <div class="a6-quick">
+        <a href="#/admin/lite">${icon('clip', 24)}프로그램 신청자${s.newApps ? `<i>${s.newApps}</i>` : ''}</a>
+        <a href="#/admin/members">${icon('users', 24)}가입 승인${s.pend ? `<i>${s.pend}</i>` : ''}</a>
+        <a href="#/admin/notices">${icon('megaphone', 24)}공지 쓰기</a>
+        <button data-act="previewOpen">${icon('eye', 24)}입주민 화면 보기</button>
+      </div>
+      <div class="a6-link">${icon('link', 16)} 가입 주소 <code>${esc(shortUrl(a.id))}</code><button data-act="a6Copy" data-u="https://${esc(shortUrl(a.id))}">${icon('copy', 14)} 복사</button></div>
+    </section>`;
+  }
+
   /* ---------- 공통 틀 손보기 ---------- */
   function decorate(h, t) {
     const n = (db().apartments || []).length;
@@ -191,6 +220,14 @@
     } else {
       h = h.replace('<span class="a-apt-l">보는 단지</span>', `<a class="a6-topall" href="#/admin/all">${icon('grid', 16)} 전체 단지</a><span class="a-apt-l">관리 중인 단지</span>`);
     }
+    if (t === 'dashboard') {
+      const ap = byId('apartments', cur());
+      h = h.replace('<div class="a-content">', '<div class="a-content a6-p-dashboard">');
+      h = h.replace('<div class="a-title-row"><h1>처음 화면</h1>', `<div class="a-title-row"><a class="a6-back" href="#/admin/all">${icon('left', 16)} 전체 단지로</a><h1>${esc(ap ? ap.name : '처음 화면')}</h1>`);
+      const i = h.indexOf('<div class="a-title-row">'), j = i < 0 ? -1 : h.indexOf('</div>', i);
+      if (j > 0) h = h.slice(0, j + 6) + dash() + h.slice(j + 6);
+    }
+    h = h.replace('<span>처음 화면</span>', '<span>단지 처음 화면</span>');
     h = h.replace(/<nav class="a-tab"><a href="#\/admin\/dashboard" class="(on)?">[\s\S]*?<\/a>/, `<nav class="a-tab"><a href="#/admin/all" class="${t === 'all' ? 'on' : ''}">${icon('grid', 22)}<span>전체 단지</span></a>`);
     return h;
   }
