@@ -75,7 +75,7 @@
 .a7-tbl th{text-align:left;font-size:14px;color:#4b5b70;font-weight:700;padding:10px 8px;border-bottom:1.5px solid #e4eaf1;white-space:nowrap}
 .a7-tbl td{padding:12px 8px;border-bottom:1px solid #eef2f6;vertical-align:top}
 .a7-tbl td b{font-size:16px}
-.a7-tbl .pg{color:#344054;font-size:14.5px;line-height:1.5}
+.a7-tbl .a7-pg{color:#344054;font-size:14.5px;line-height:1.5}
 .a7-tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:800;margin:0 4px 4px 0;white-space:nowrap}
 .a7-tag.green{background:#dcfae6;color:#067647}.a7-tag.amber{background:#fef0c7;color:#93370d}.a7-tag.gray{background:#eef2f6;color:#475467}.a7-tag.blue{background:#e0efff;color:#175cd3}.a7-tag.red{background:#fee4e2;color:#b42318}
 .a7-his{height:42px;padding:0 14px;border-radius:10px;border:1.5px solid #1677d2;background:#fff;color:#1677d2;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
@@ -96,8 +96,8 @@
 .a7-pick label:hover{background:#f5f8fb}
 .a7-pick input{width:22px;height:22px;margin:1px 0 0;flex:none}
 .a7-pick small{display:block;color:#4b5b70;font-size:13.5px}
-.a7-help{position:fixed;right:16px;bottom:86px;z-index:60;display:inline-flex;align-items:center;gap:6px;height:50px;padding:0 18px;border-radius:999px;border:0;background:#0f1d33;color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 22px rgba(15,29,51,.25);cursor:pointer}
-@media(min-width:900px){.a7-help{bottom:22px}}
+.a7-help{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:999px;border:1.5px solid #c9d9ea;background:#fff;color:#0f1d33;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;margin-right:6px}
+@media(max-width:700px){.a7-help span{display:none}.a7-help{padding:0 10px}}
 .a7-hopt{display:flex;flex-direction:column;gap:10px}
 .a7-hopt a,.a7-hopt button{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 18px;border-radius:14px;border:1.5px solid #c9d9ea;background:#fff;font-size:17px;font-weight:800;color:#0f1d33;text-decoration:none;cursor:pointer;text-align:left}
 .a7-hopt .k{background:#fee500;border-color:#fee500;color:#191919}
@@ -153,7 +153,7 @@
       return `<tr><td><b>${esc(o.name)}</b>${o.u ? ` <span class="a7-tag blue">가입</span>` : ''}${consentOf(o.u) ? ` <span class="a7-tag green">소식 받기</span>` : ''}</td>
         <td style="white-space:nowrap">${esc(o.phone)}</td>
         <td class="hide-m" style="white-space:nowrap">${o.dong ? esc(o.dong) + '동 ' + esc(o.ho || '') + '호' : '-'}</td>
-        <td class="pg">${o.items.map((r, i) => `${esc(r.name)}${c.scope === 'all' ? ` <small style="color:#667085">(${esc(aptNm(r.a.aptId))})</small>` : ''} ${tags[i]}`).join('<br>')}</td>
+        <td class="a7-pg">${o.items.map((r, i) => `${esc(r.name)}${c.scope === 'all' ? ` <small style="color:#667085">(${esc(aptNm(r.a.aptId))})</small>` : ''} ${tags[i]}`).join('<br>')}</td>
         <td><button class="a7-his" data-act="a7Person" data-k="${esc(o.key)}">이력 보기</button></td></tr>`;
     }).join('');
     const body = `
@@ -328,7 +328,7 @@
     // 프로그램 신청자 화면: 다음 달로 복사 + 시간표 인쇄
     if (t === 'lite') h = h.replace('<button class="btn sm primary" data-act="lEdit">', `<button class="btn sm outline" data-act="a7Print">${icon('print', 16)} 시간표 인쇄</button><button class="btn sm outline" data-act="a7CopyOpen">${icon('copy', 16)} 다음 달로 복사</button><button class="btn sm primary" data-act="lEdit">`);
     // 도움 버튼
-    h += `<button class="a7-help" data-act="a7Help" aria-label="도움 요청">${icon('help', 20)} 도움·의견</button>`;
+    h = h.replace('<div class="a-top-r">', `<div class="a-top-r"><button class="a7-help" data-act="a7Help" aria-label="도움 요청">${icon('help', 18)}<span>도움·의견</span></button>`);
     return h;
   }
 
