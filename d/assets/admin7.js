@@ -386,15 +386,16 @@
     return `<div class="a7-us">${out.join('')}</div>`;
   }
   function memberStats(h) {
-    const parts = h.split('<tr><td><div class="t-name">');
+    const parts = h.split('<tr>');
     if (parts.length < 2) return h;
     return parts.map((c, i) => {
       if (!i) return c;
       const m = c.match(/data-change="aRole" data-id="([^"]+)"/); if (!m) return c;
       const u = byId('users', m[1]); if (!u) return c;
+      if (c.indexOf('class="t-name"') < 0) return c;
       const j = c.indexOf('</div></div></td>'); if (j < 0) return c;
       return c.slice(0, j) + ustat(u) + c.slice(j);
-    }).join('<tr><td><div class="t-name">');
+    }).join('<tr>');
   }
 
   /* ---------- 화면 손보기 ---------- */
