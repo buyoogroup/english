@@ -85,7 +85,7 @@ button.tel{border:0;cursor:pointer;font-family:inherit}
 .chk{display:flex;align-items:center;justify-content:center;gap:4px;padding:9px 12px;border-radius:12px;border:2px solid var(--green);color:var(--green);background:#fff;font-weight:800;font-size:15px;white-space:nowrap}
 .chk.on{background:var(--green);color:#fff}
 .att{display:inline-block;margin-top:3px;font-size:13.5px;font-weight:700;color:var(--green)}
-.att.zero{color:var(--red)}
+.att.zero{color:var(--red)}.att.none{color:var(--faint);font-weight:600}
 .scanbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--green);color:#fff;font-weight:800;font-size:16.5px}
 .noshow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--red-soft);color:#7a1c14;border-radius:14px;padding:13px 14px;margin:0 0 14px;font-size:15px;font-weight:700;text-align:left;word-break:keep-all}
 .noshow.on{background:#7a1c14;color:#fff}
@@ -164,6 +164,7 @@ button.tel{border:0;cursor:pointer;font-family:inherit}
 
   const MASKED = (a) => /\*/.test(String(a.phone || ''));
   let NOSHOW = false;
+  const MID = () => new Date(Date.now() + 9 * 36e5).getUTCDate() >= 15;
   const ATT = (a, s) => !!(a.att && s.live && a.status !== 'waiting');
   const fdd = (d) => d ? Number(d.slice(5, 7)) + '.' + Number(d.slice(8, 10)) : '';
   async function attend(id, on) {
@@ -279,7 +280,7 @@ button.tel{border:0;cursor:pointer;font-family:inherit}
       const shown = L.filter(hit).filter((a) => !NOSHOW || (ATT(a, ST(a)) && !a.att.n)), offShown = NOSHOW ? [] : OFF.filter(hit);
       const row = (a, i) => { const s = ST(a), du = dupOf(a, p); return `<div class="row ${s.live ? '' : 'off'}"><span class="num">${i + 1}</span>
           <div class="who"><b>${esc(a.name)}</b> <span class="chip ${s.c}">${esc(s.t)}</span>${du ? ` <span class="chip c-dup">${du}</span>` : ''}
-          ${ATT(a, s) ? `<span class="att ${a.att.n ? '' : 'zero'}">${a.att.n ? '이번 달 출석 ' + a.att.n + '회 · 최근 ' + fdd(a.att.last) : '이번 달 아직 출석 없음'}</span>` : ''}<span class="sm">${a.dong ? esc(a.dong) + '동 ' + esc(a.ho) + '호 · ' : ''}${MASKED(a) ? `<span class="pm">${esc(a.phone)}</span> <button type="button" class="see" data-see="${esc(a.id)}">번호 보기</button>` : esc(a.phone)} · ${fd(a.at)} 신청</span>${a.memo ? `<span class="memo">${esc(a.memo)}</span>` : ''}
+          ${ATT(a, s) ? `<span class="att ${a.att.n ? '' : MID() ? 'zero' : 'none'}">${a.att.n ? '이번 달 출석 ' + a.att.n + '회 · 최근 ' + fdd(a.att.last) : '이번 달 출석 전'}</span>` : ''}<span class="sm">${a.dong ? esc(a.dong) + '동 ' + esc(a.ho) + '호 · ' : ''}${MASKED(a) ? `<span class="pm">${esc(a.phone)}</span> <button type="button" class="see" data-see="${esc(a.id)}">번호 보기</button>` : esc(a.phone)} · ${fd(a.at)} 신청</span>${a.memo ? `<span class="memo">${esc(a.memo)}</span>` : ''}
           ${p.manage && s.live && TR.length ? `<label class="asg">담당 <select data-app="${esc(a.id)}">${tOpts(p.aptId, a.tid, '수업 담당 강사가 봐요')}</select></label>` : ''}</div>
           <div class="acts">${ATT(a, s) ? `<button type="button" class="chk ${a.att.today ? 'on' : ''}" data-att="${esc(a.id)}">${a.att.today ? '✓ 출석' : '출석'}</button>` : ''}${a.phone && s.live ? (MASKED(a) ? `<button type="button" class="tel" data-call="${esc(a.id)}">${PHONE}전화</button>` : `<a class="tel" href="tel:${esc(dg(a.phone))}">${PHONE}전화</a>`) : ''}</div></div>`; };
       return `<section class="prog">

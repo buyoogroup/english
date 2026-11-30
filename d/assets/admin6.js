@@ -228,7 +228,7 @@
 
   /* ---------- 공통 틀 손보기 ---------- */
   function decorate(h, t) {
-    const n = (db().apartments || []).length;
+    const n = (db().apartments || []).filter((x) => !x.ended && !x.test).length;
     h = h.replace('<a class="a-brand" href="#/admin/dashboard">', '<a class="a-brand" href="#/admin/all">');
     h = h.replace('<nav><div class="nav-g">', `<nav><a class="a6-navall ${t === 'all' ? 'on' : ''}" href="#/admin/all">${icon('grid', 20)}<span>전체 단지 한눈에</span></a><div class="nav-g">`);
     if (t === 'all') {
