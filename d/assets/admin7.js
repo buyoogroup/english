@@ -381,7 +381,7 @@
     if (r) out.push(`<span class="role">${r.isAll ? `전체 ${r.apts}개 단지 · ` : r.staff ? `관리 단지 ${r.apts}곳 · ` : ''}볼 수 있는 프로그램 <b>${r.progs}개</b>${r.now ? `(이번 달 ${r.now})` : ''} · 회원 <b>${r.people}명</b></span>`);
     out.push(`<span>총 이용 <b>${(at ? at.n : 0) + apps}회</b><small style="color:#667085">(출입 ${at ? at.n : 0} · 신청 ${apps})</small></span>`);
     out.push(u.lastLoginAt ? `<span>최근 로그인 <b>${fmtT(u.lastLoginAt)}</b></span>` : `<span class="off">로그인 기록 없음</span>`);
-    if (at && at.last) out.push(`<span>출입 QR 승인 <b>${fmtT(at.last)}</b></span>`);
+    out.push(at && at.last ? `<span>출입 QR 승인 <b>${fmtT(at.last)}</b></span>` : `<span class="off">출입 QR 기록 없음</span>`);
     if (sc && sc.last) out.push(`<span>QR 확인해 준 횟수 <b>${sc.n}번</b> · 마지막 <b>${fmtT(sc.last)}</b></span>`);
     return `<div class="a7-us">${out.join('')}</div>`;
   }
