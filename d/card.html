@@ -429,7 +429,8 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
     if (!ME || ME.code === 'login' || ME.code === 'nouser') {
       openSheet(`<div class="gate"><div class="ic">💬</div><h3>로그인하면 바로 문의할 수 있어요</h3><p class="sub">답이 오면 알림으로 알려 드려야 해서 로그인이 필요해요.<br>급하면 커뮤니티 운영사 <a href="tel:01094650199">010-9465-0199</a>로 전화 주세요.</p><button class="btn pri" data-a="login">로그인하기</button></div>`); return;
     }
-    if (!ready()) { openSheet(`<div class="gate"><div class="ic">💬</div><h3>내 정보를 먼저 등록해 주세요</h3><p class="sub">${esc((ME.missing || []).join(', ') || '이 단지 가입')}을(를) 마치면 바로 문의할 수 있어요.<br>급하면 커뮤니티 운영사 <a href="tel:01094650199">010-9465-0199</a>로 전화 주세요.</p><button class="btn pri" data-a="close">확인</button></div>`); return; }
+    const adm = isAdm();
+    if (!adm && !ready()) { openSheet(`<div class="gate"><div class="ic">💬</div><h3>내 정보를 먼저 등록해 주세요</h3><p class="sub">${esc((ME.missing || []).join(', ') || '이 단지 가입')}을(를) 마치면 바로 문의할 수 있어요.<br>급하면 커뮤니티 운영사 <a href="tel:01094650199">010-9465-0199</a>로 전화 주세요.</p><button class="btn pri" data-a="close">확인</button></div>`); return; }
     const C = ['반 변경·취소', '프로그램 신청', '수업·예약', '이용권·입금', '강사', '기타'];
     openSheet(`<h3 style="margin:0 0 4px">💬 문의하기</h3><p class="sub">커뮤니티 운영사가 보고 답해 드려요. 답이 오면 알림으로 알려 드려요.</p>
       <form id="qf" class="askf"><div class="cats">${C.map((c, i) => `<label><input type="radio" name="cat" value="${esc(c)}" ${i ? '' : 'checked'}><span>${esc(c)}</span></label>`).join('')}</div>
@@ -439,6 +440,7 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
     $('#qf').onsubmit = async (e) => {
       e.preventDefault(); const f = e.target, b = $('#qBtn'), body = f.body.value.trim(); $('#qErr').textContent = '';
       if (body.length < 2) { $('#qErr').textContent = '문의할 내용을 적어 주세요'; return; }
+      if (adm) { $('#qErr').textContent = '검수 모드라 보내지 않았어요. 입주민 화면에서는 이대로 운영사에 문의가 가요.'; return; }
       b.disabled = true; b.textContent = '보내는 중…';
       try {
         const r = await fetch(FN, { method: 'POST', headers: hdr(), body: JSON.stringify({ op: 'ask', apt, category: f.cat.value, body }) });
