@@ -453,7 +453,7 @@ window.addEventListener('load',()=>setTimeout(mk,400));
     document.body.appendChild(box); document.body.style.overflow = 'hidden';
     const close = () => { box.remove(); document.body.style.overflow = ''; };
     box.onclick = (e) => { if (e.target === box || e.target.closest('.hx')) close(); };
-    const j = await call({ op: 'history', id });
+    const j = await call({ op: 'history', id, as: AS });
     if (j.error) { box.querySelector('.hh b').textContent = j.error; return; }
     const wd = (d) => '일월화수목금토'[new Date(d + 'T00:00:00+09:00').getDay()];
     const fdw = (d) => fdd(d) + '(' + wd(d) + ')';

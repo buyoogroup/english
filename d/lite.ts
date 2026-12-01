@@ -285,7 +285,7 @@ Deno.serve(async (req) => {
       const RU = R?.data || {}, mem = (RU.memberships || []).find((m: any) => fam.includes(m.aptId)) || {};
       return json({
         name: clean(A.name, 20), dong: clean(A.dong || mem.dong || RU.dong, 10), ho: clean(A.ho || mem.ho || RU.ho, 10),
-        phone: isAdmin ? telFmt(dg0) : maskTel(dg0), joined: RU.createdAt || "", member: !!R,
+        phone: isAdmin && !b.as ? telFmt(dg0) : maskTel(dg0), joined: RU.createdAt || "", member: !!R,
         apps, entries: entries.slice(0, 120), entryTotal: entries.length, entryDays: new Set(entries.filter((e: any) => e.type === "입장").map((e: any) => e.date)).size,
       });
     }
