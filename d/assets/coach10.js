@@ -192,7 +192,7 @@ label.tcons b{display:block;font-size:15px;color:#3e1c96}label.tcons small{displ
     R.liteNow = function (apt) {
       const D = db();
       if (boss() || (D.liteProgs || []).some((p) => p.aptId === apt)) return ln.apply(this, arguments);
-      const c = PROG[apt]; if (!Array.isArray(c)) { loadProgs(apt); return ''; }
+      const c = PROG[apt]; if (!Array.isArray(c)) { loadProgs(apt); return '<section class="sec"><p class="muted" style="text-align:center;padding:14px 0">프로그램을 불러오는 중이에요…</p></section>'; }
       const kp = D.liteProgs, ka = D.liteApps; D.liteProgs = c; D.liteApps = [];
       try { return ln.apply(this, arguments); } finally { D.liteProgs = kp; D.liteApps = ka; }
     };
