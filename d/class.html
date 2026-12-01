@@ -513,7 +513,7 @@ window.addEventListener('load',()=>setTimeout(mk,400));
   const QROW = () => {
     if (!QD) return '';
     const n = qBadge(), canAsk = DATA && DATA.role === 'trainer' && !DATA.as;
-    return `<div class="qrow"><button type="button" class="qb" id="qOpen">💬 질문함${n ? `<i>${n}</i>` : ''}<small>수강생 질문 ${QD.recv.length} · 보낸 문의 ${QD.sent.length}</small></button>${canAsk ? `<button type="button" class="qb ask" id="qAsk">✉️ 운영사에 물어보기<small>휴강·대강, 시간 변경, 급여</small></button>` : ''}</div>`;
+    return `<div class="qrow"><button type="button" class="qb" id="qOpen">💬 질문함${n ? `<i>${n}</i>` : ''}<small>수강생 질문 ${QD.recv.length} · 보낸 문의 ${QD.sent.length}</small></button>${canAsk ? `<button type="button" class="qb ask" id="qAsk">✉️ 운영사에 문의<small>휴강·대강, 시간 변경, 급여</small></button>` : ''}</div>`;
   };
   function qBox() {
     let box = document.getElementById('hist');
@@ -558,7 +558,7 @@ window.addEventListener('load',()=>setTimeout(mk,400));
     box.innerHTML = `<div class="hs"><div class="hh"><div><b>운영사에 물어보기</b><small>답이 오면 알림과 질문함으로 알려 드려요</small></div><button type="button" class="hx">닫기</button></div>
       <form class="qx" id="qxF"><label>어떤 일이에요?</label><div class="qcats">${CATS.map((c, i) => `<label><input type="radio" name="cat" value="${esc(c)}" ${i ? '' : 'checked'}><span>${esc(c)}</span></label>`).join('')}</div>
         <label>어느 수업이에요?</label><select name="prog"><option value="">수업과 상관없어요</option>${P.map((p) => `<option value="${esc(p.id)}" ${p.id === prog ? 'selected' : ''}>${esc(p.name)}${p.schedule ? ' · ' + esc(p.schedule) : ''}</option>`).join('')}</select>
-        <div id="qxD"><label>날짜</label><input type="date" name="off"></div>
+        <div id="qxD"><label>날짜 (쉬는 날 또는 바뀌는 날)</label><input type="date" name="off"></div>
         <label>내용</label><textarea name="body" required maxlength="1500" placeholder="예: 12월 10일 개인 사정으로 휴강하고 싶어요. 대강 강사를 구할 수 있을까요?"></textarea>
         <button type="submit" class="qgo">보내기</button></form></div>`;
     const f = box.querySelector('#qxF'), dz = box.querySelector('#qxD');
