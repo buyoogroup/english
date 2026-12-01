@@ -169,6 +169,46 @@ button.tel{border:0;cursor:pointer;font-family:inherit}
 .seg button{font-size:13.5px;padding:9px 4px;white-space:nowrap}
 .asbar span{flex:1;min-width:0}
 .foot{flex-wrap:wrap}.btn.rep{flex-basis:100%;background:#10263a;border-color:#10263a;color:#fff;font-weight:800}
+
+/* 명단 한 줄로 촘촘하게 */
+.row{padding:10px 14px;gap:10px}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.who .sm{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.who .sm .dh{display:inline}
+.who .memo,.who .asg,.who .pgn{flex-basis:100%}
+.nm{display:inline-flex;align-items:center;gap:5px;font-size:17px;font-weight:800;padding:2px 0;text-align:left}
+.nm span{font-size:11.5px;font-weight:800;color:var(--pri);background:var(--pri-soft);border-radius:6px;padding:2px 6px}
+.acts{flex-direction:row;align-items:center;gap:6px}
+.ab{flex-direction:row;gap:4px;min-width:58px;padding:8px 10px}
+.ab b{font-size:15px}.ab small{font-size:12px}
+.tel{padding:9px 12px}
+.see2{margin-left:0;padding:0}
+/* 이력 창 */
+#hist{position:fixed;inset:0;z-index:70;background:rgba(10,22,34,.45);display:flex;align-items:flex-end;justify-content:center}
+#hist .hs{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:0 0 30px}
+@media(min-width:700px){#hist{align-items:center}#hist .hs{border-radius:22px}}
+#hist .hh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px;background:#fff;border-bottom:1px solid var(--line)}
+#hist .hh b{display:block;font-size:20px}#hist .hh small{display:block;color:var(--sub);font-size:13.5px;word-break:keep-all}
+#hist .hx{flex:none;padding:10px 16px;border-radius:12px;background:#10263a;color:#fff;font-weight:800}
+#hist .hst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 14px 4px}
+#hist .hst div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+#hist .hst b{display:block;font-size:24px;line-height:1.2}#hist .hst small{font-size:13px;color:var(--sub);font-weight:700}
+#hist .hst .b b{color:var(--pri)}#hist .hst .g b{color:var(--green)}
+#hist .htab{display:flex;gap:6px;padding:10px 14px}
+#hist .htab button{flex:1;padding:11px 6px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:15px}
+#hist .htab button.on{background:#10263a;border-color:#10263a;color:#fff}
+#hist .hb{margin:0 14px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#hist .ha{padding:12px 14px;border-top:1px solid #f1f5f9}#hist .ha:first-child{border-top:0}
+#hist .ha1{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}#hist .ha1 b{font-size:16px;word-break:keep-all}
+#hist .ha2{color:var(--sub);font-size:13.5px;word-break:keep-all;margin:2px 0 6px}
+#hist .ha3{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#hist .hd{font-size:13px;color:var(--sub)}
+#hist .he{display:flex;gap:12px;padding:10px 14px;border-top:1px solid #f1f5f9;align-items:center}#hist .he:first-child{border-top:0}
+#hist .hdt{flex:none;width:78px;font-weight:800;font-size:15px}
+#hist .hev{display:flex;flex-wrap:wrap;gap:6px}
+#hist .hev span{padding:4px 10px;border-radius:999px;font-size:13.5px;font-weight:700;white-space:nowrap}
+#hist .hev .in{background:var(--green-soft);color:var(--green)}#hist .hev .out{background:#f1f3f6;color:var(--sub)}
+#hist .hev i{font-style:normal;font-size:11.5px;opacity:.8}
 #scan .pick{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 #scan .pick button{padding:14px;border-radius:12px;background:#fff;color:#0b1622;font-weight:800;font-size:16px;text-align:left}
 #scan .pick small{display:block;font-weight:600;font-size:13px;color:#4b5263}
@@ -406,6 +446,31 @@ window.addEventListener('load',()=>setTimeout(mk,400));
     w.document.close();
   }
 
+  // 한 사람의 수강·출입 이력 (이름을 누르면 열려요)
+  async function history(id) {
+    const box = document.createElement('div'); box.id = 'hist';
+    box.innerHTML = `<div class="hs"><div class="hh"><b>이력 불러오는 중…</b><button type="button" class="hx">닫기</button></div></div>`;
+    document.body.appendChild(box); document.body.style.overflow = 'hidden';
+    const close = () => { box.remove(); document.body.style.overflow = ''; };
+    box.onclick = (e) => { if (e.target === box || e.target.closest('.hx')) close(); };
+    const j = await call({ op: 'history', id });
+    if (j.error) { box.querySelector('.hh b').textContent = j.error; return; }
+    const wd = (d) => '일월화수목금토'[new Date(d + 'T00:00:00+09:00').getDay()];
+    const fdw = (d) => fdd(d) + '(' + wd(d) + ')';
+    const totAtt = j.apps.reduce((n, a) => n + a.n, 0);
+    const days = {}; j.entries.forEach((e) => { (days[e.date] = days[e.date] || []).push(e); });
+    const dkeys = Object.keys(days).sort().reverse();
+    const appH = j.apps.length ? j.apps.map((a) => { const s = ST(a); return `<div class="ha"><div class="ha1"><b>${esc(a.name || '지난 수업')}</b><span class="chip ${s.c}">${esc(s.t)}</span></div>
+        <div class="ha2">${[a.schedule, a.instructor ? a.instructor + ' 강사' : '', a.at ? fd(a.at) + ' 신청' : ''].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="ha3"><span class="pl ${a.n ? 'g' : ''}">수업 출석 <b>${a.n}</b>회</span>${a.ds.length ? `<span class="hd">${a.ds.map(fdd).join(' · ')}</span>` : ''}</div></div>`; }).join('') : '<div class="empty">수강한 수업이 없어요</div>';
+    const enH = dkeys.length ? dkeys.map((d) => `<div class="he"><span class="hdt">${fdw(d)}</span><span class="hev">${days[d].slice().reverse().map((e) => `<span class="${e.type === '입장' ? 'in' : 'out'}">${esc(e.type)} ${esc(e.time)}${e.via ? ' <i>수업 QR</i>' : ''}</span>`).join('')}</span></div>`).join('') + (j.entryTotal > j.entries.length ? `<div class="empty">최근 ${j.entries.length}건만 보여요 (전체 ${j.entryTotal}건)</div>` : '') : `<div class="empty">${j.member ? '아직 출입 기록이 없어요' : '아파트홈 가입 전이라 출입 기록이 없어요'}</div>`;
+    box.innerHTML = `<div class="hs"><div class="hh"><div><b>${esc(j.name)}</b><small>${[j.dong ? j.dong + '동 ' + j.ho + '호' : '', j.phone, j.joined ? fd(j.joined) + ' 가입' : ''].filter(Boolean).map(esc).join(' · ')}</small></div><button type="button" class="hx">닫기</button></div>
+      <div class="hst"><div class="b"><b>${j.apps.length}</b><small>수강한 수업</small></div><div class="g"><b>${totAtt}</b><small>수업 출석</small></div><div><b>${j.entryDays}</b><small>센터 이용일</small></div></div>
+      <div class="htab"><button type="button" class="on" data-ht="a">수강 이력 ${j.apps.length}</button><button type="button" data-ht="e">출입 이력 ${dkeys.length}일</button></div>
+      <div class="hb" data-hb="a">${appH}</div><div class="hb" data-hb="e" hidden>${enH}</div></div>`;
+    box.querySelectorAll('[data-ht]').forEach((b) => b.onclick = () => { box.querySelectorAll('[data-ht]').forEach((x) => x.classList.toggle('on', x === b)); box.querySelectorAll('[data-hb]').forEach((x) => x.hidden = x.dataset.hb !== b.dataset.ht); });
+  }
+
   function render() {
     guard();
     const ALL = DATA.progs || [];
@@ -448,11 +513,11 @@ window.addEventListener('load',()=>setTimeout(mk,400));
     const attB = (a, s) => {
       if (!ATT(a, s)) return '';
       const c = a.att.today ? 't' : a.att.n ? 'y' : MID() ? 'z' : 'n';
-      const inner = a.att.today ? `<b>✓</b><small>오늘 출석</small>` : a.att.n ? `<b>${a.att.n}회</b><small>최근 ${fdd(a.att.last)}</small>` : `<b>0회</b><small>아직</small>`;
+      const inner = a.att.today ? `<b>✓ 오늘</b>` : a.att.n ? `<b>${a.att.n}회</b><small>${fdd(a.att.last)}</small>` : `<b>0회</b>`;
       return `<button type="button" class="ab ${c}" data-att="${esc(a.id)}" data-nm="${esc(a.name)}" aria-label="이번 달 출석">${inner}</button>`;
     };
     const row = (a, i, p, showProg) => { const s = ST(a), du = dupOf(a, p); return `<div class="row ${s.live ? '' : 'off'}"><span class="num">${i + 1}</span>
-        <div class="who"><b>${esc(a.name)}</b>${s.c !== 'c-ok' || a.status === 'paid' ? ` <span class="chip ${s.c}">${esc(s.t)}</span>` : ''}${du ? ` <span class="chip c-dup">${du}</span>` : ''}
+        <div class="who"><button type="button" class="nm" data-hist="${esc(a.id)}">${esc(a.name)}<span>이력</span></button>${s.c !== 'c-ok' || a.status === 'paid' ? ` <span class="chip ${s.c}">${esc(s.t)}</span>` : ''}${du ? ` <span class="chip c-dup">${du}</span>` : ''}
           ${showProg ? `<span class="pgn">${esc(p.name)}</span>` : ''}
           <span class="sm">${a.dong ? `<span class="dh">${esc(a.dong)}동 ${esc(a.ho)}호</span>` : ''}<span class="ph1">${MASKED(a) ? `<button type="button" class="see2" data-see="${esc(a.id)}">${esc(a.phone)} <u>보기</u></button>` : esc(a.phone)}</span>${a.status === 'waiting' ? `<span class="dh">${fd(a.at)} 신청</span>` : ''}</span>${a.memo ? `<span class="memo">${esc(a.memo)}</span>` : ''}
           ${p.manage && s.live && TR.length ? `<label class="asg">담당 <select data-app="${esc(a.id)}">${tOpts(p.aptId, a.tid, '수업 담당 강사가 봐요')}</select></label>` : ''}</div>
@@ -521,6 +586,7 @@ window.addEventListener('load',()=>setTimeout(mk,400));
     const sa = document.getElementById('scanAll'); if (sa) sa.onclick = () => openScan();
     $app.querySelectorAll('[data-pg]').forEach((b) => b.onclick = () => { const v = b.dataset.pg; if (v === '__past') { PAST = !PAST; render(); return; } PSEL = v; DF = ''; Q = ''; render(); window.scrollTo(0, 0); });
     $app.querySelectorAll('[data-rep]').forEach((b) => b.onclick = () => { const p = ALL.find((x) => x.id === b.dataset.rep); report(p, teaOf(p) || (DATA.role === 'trainer' || DATA.as ? DATA.name : '')); });
+    $app.querySelectorAll('[data-hist]').forEach((b) => b.onclick = () => history(b.dataset.hist));
     $app.querySelectorAll('[data-df]').forEach((b) => b.onclick = () => { DF = b.dataset.df; render(); });
     $app.querySelectorAll('[data-see]').forEach((b) => b.onclick = () => { b.disabled = true; const u = b.querySelector('u'); if (u) u.textContent = '여는 중…'; reveal(b.dataset.see); });
     $app.querySelectorAll('[data-call]').forEach((b) => b.onclick = () => reveal(b.dataset.call, (ph) => { location.href = 'tel:' + dg(ph); }));

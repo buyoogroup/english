@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
   if (b.op === "me") return json({ me });
 
   // 강사 이상 신청자 화면: 총괄관리자는 전체, 단지관리자는 자기 단지 전체, 강사는 맡은 수업·배정받은 신청자만
-  if (b.op === "myClass" || b.op === "assignApp" || b.op === "assignProg" || b.op === "revealPhone" || b.op === "attend" || b.op === "attendQR") {
+  if (b.op === "myClass" || b.op === "assignApp" || b.op === "assignProg" || b.op === "revealPhone" || b.op === "attend" || b.op === "attendQR" || b.op === "history") {
     const roleSets = (V: any) => {
       const tr = new Set<string>(), st = new Set<string>();
       if (V.status === "approved" && V.aptId) { if (V.role === "trainer") tr.add(V.aptId); if (V.role === "staff") st.add(V.aptId); }
@@ -250,6 +250,46 @@ Deno.serve(async (req) => {
     }
 
     // 번호 한 명씩 보기: 총괄관리자가 아니면 번호를 가려서 보내고, 누를 때마다 기록을 남겨요
+    // 한 사람의 수강 이력과 출입 이력: 그 사람 명단을 볼 수 있는 사람만 (번호는 가려서)
+    if (b.op === "history") {
+      const { data: ar } = await sb.from("records").select("id,apt_id,data").eq("col", "liteApps").eq("id", clean(b.id, 80)).maybeSingle();
+      if (!ar) return json({ error: "찾지 못했어요" }, 404);
+      const A = ar.data || {}, ap = String(ar.apt_id || A.aptId || "");
+      const { data: pr0 } = await sb.from("records").select("data").eq("col", "liteProgs").eq("id", String(A.progId || ar.data?.progId || "")).maybeSingle();
+      if (!canProg(pr0?.data || {}, ap, A)) return json({ error: "이 분의 이력을 볼 권한이 없어요" }, 403);
+      const { data: aps } = await sb.from("records").select("id,data").eq("col", "apartments");
+      const par = (aps || []).find((x: any) => x.id === ap)?.data?.parentApt || ap;
+      const fam = [...new Set([ap, par, ...(aps || []).filter((x: any) => x.data?.parentApt === par).map((x: any) => x.id)])];
+      const dg0 = digits(A.phone), ph = telFmt(dg0);
+      const { data: la } = await sb.from("records").select("id,apt_id,extra,data").eq("col", "liteApps").eq("data->>phone", ph).in("apt_id", fam);
+      const L = (la || []) as any[];
+      const pids = [...new Set(L.map((x) => String(x.extra || x.data?.progId || "")).filter(Boolean))];
+      const { data: pl } = pids.length ? await sb.from("records").select("id,data").eq("col", "liteProgs").in("id", pids) : { data: [] as any[] };
+      const pmap = new Map((pl || []).map((x: any) => [x.id, x.data || {}]));
+      const ids = L.map((x) => x.id), cnt = new Map<string, string[]>();
+      for (let i = 0; i < ids.length; i += 100) {
+        const { data: at } = await sb.from("records").select("extra,data").eq("col", "attendance").eq("data->>kind", "class").in("extra", ids.slice(i, i + 100));
+        (at || []).forEach((r: any) => { const d = String(r.data?.date || ""); const v = cnt.get(r.extra) || []; if (d && !v.includes(d)) v.push(d); cnt.set(r.extra, v); });
+      }
+      const apps = L.map((x) => { const D = x.data || {}, P = pmap.get(String(x.extra || D.progId)) || {}; const ds = (cnt.get(x.id) || []).sort();
+        return { name: clean(P.name || D.progName, 50), schedule: clean(P.schedule, 50), instructor: clean(P.instructor, 20), status: D.status || "", at: D.createdAt || "", n: ds.length, ds: ds.slice(-31), gone: !P.name && !!D.progName }; })
+        .sort((x, y) => String(y.at).localeCompare(String(x.at)));
+      const R = all.find((x) => digits(x.data?.phone) === dg0 && dg0.length >= 10);
+      let entries: any[] = [];
+      if (R) {
+        const { data: en } = await sb.from("records").select("data").eq("col", "attendance").eq("user_id", R.id).in("apt_id", fam).limit(2000);
+        entries = (en || []).map((r: any) => r.data || {}).filter((d: any) => d.kind !== "class" && d.date)
+          .map((d: any) => ({ date: String(d.date).slice(0, 10), time: clean(d.time, 5), type: clean(d.type, 6), via: clean(d.via, 10) }))
+          .sort((x: any, y: any) => (y.date + y.time).localeCompare(x.date + x.time));
+      }
+      const RU = R?.data || {}, mem = (RU.memberships || []).find((m: any) => fam.includes(m.aptId)) || {};
+      return json({
+        name: clean(A.name, 20), dong: clean(A.dong || mem.dong || RU.dong, 10), ho: clean(A.ho || mem.ho || RU.ho, 10),
+        phone: isAdmin ? telFmt(dg0) : maskTel(dg0), joined: RU.createdAt || "", member: !!R,
+        apps, entries: entries.slice(0, 120), entryTotal: entries.length, entryDays: new Set(entries.filter((e: any) => e.type === "입장").map((e: any) => e.date)).size,
+      });
+    }
+
     if (b.op === "revealPhone") {
       const { data: ar } = await sb.from("records").select("id,apt_id,data").eq("col", "liteApps").eq("id", clean(b.id, 80)).maybeSingle();
       if (!ar) return json({ error: "찾지 못했어요" }, 404);
