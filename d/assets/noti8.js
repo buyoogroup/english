@@ -43,6 +43,7 @@ button.u8-more{display:inline-flex;margin-top:10px;padding:8px 14px;border-radiu
 .u8-th.adm-list{margin:8px 0 4px}.u8-th.adm-list .u8-b{max-width:100%}
 .a-card.cp.need{border-left:4px solid #f5a524;background:#fffdf7}
 .u8-wrap{min-width:0;width:100%;max-width:100%}
+.u8-quick{width:0;min-width:100%}
 .u8-wrap>*{min-width:0;max-width:100%}
 .u8-who small{flex-basis:100%;order:3}
 .u8-th.adm{background:transparent}
