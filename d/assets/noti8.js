@@ -18,7 +18,7 @@ button.u7-n{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer
 .u8-prev b{display:block;font-size:13.5px;color:#067647;margin-bottom:2px}
 .u8-prev p{margin:0;white-space:pre-wrap;font-size:15px}.u8-prev small{display:block;color:#5b6475;font-size:12.5px;margin-top:4px}
 .u8-quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.u8-quick button{padding:8px 12px;border-radius:999px;border:1.5px solid #cfe0f1;background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:#175cd3;cursor:pointer}
+.u8-quick button{padding:7px 11px;border-radius:999px;border:1.5px solid #cfe0f1;background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:#175cd3;cursor:pointer}
 #u8F textarea{width:100%;min-height:110px;padding:12px 14px;border:1.5px solid #cfd8e3;border-radius:14px;font:inherit;font-size:16px;line-height:1.5;resize:vertical;box-sizing:border-box}
 #u8F textarea:focus{outline:0;border-color:#1677d2;box-shadow:0 0 0 3px rgba(22,119,210,.15)}
 .u8-done{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14.5px;font-weight:700;color:#344054}
@@ -92,17 +92,16 @@ button.u7-n{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer
     try { App.refresh(); } catch (e) {}
   }
 
-  const QUICK = ['네, 확인했어요. 바로 처리해 드릴게요.', '네, 시간 변경해 드렸어요.', '네, 취소 처리해 드렸어요.', '담당 강사님께 전달했어요. 곧 연락드릴게요.', '확인 후 다시 안내해 드릴게요.'];
+  const QUICK = [['확인, 처리할게요', '네, 확인했어요. 바로 처리해 드릴게요.'], ['시간 변경 완료', '네, 시간 변경해 드렸어요.'], ['취소 완료', '네, 취소 처리해 드렸어요.'], ['강사님께 전달', '담당 강사님께 전달했어요. 곧 연락드릴게요.'], ['확인 후 안내', '확인 후 다시 안내해 드릴게요.']];
   function openReply(c) {
     const u = find('users', c.userId) || {}, a = find('apartments', c.aptId) || {};
     const mem = (u.memberships || []).find((x) => x.aptId === c.aptId) || {};
     const dong = mem.dong || u.dong, ho = mem.ho || u.ho;
-    const by = c.repliedByName ? c.repliedByName + ' · ' : '';
     const html = `<div class="u8-q"><div class="u8-who"><b>${E(u.name || '입주민')}</b><small>${[a.name, dong ? dong + '동 ' + (ho || '') + '호' : '', when(c.createdAt)].filter(Boolean).map(E).join(' · ')}</small></div>
       ${c.category ? `<span class="u8-cat">${E(c.category)}</span>` : ''}<h3>${E(c.title)}</h3>${c.body ? `<p>${E(c.body)}</p>` : ''}</div>
-      ${c.reply ? `<div class="u8-prev"><b>이미 보낸 답변</b><p>${E(c.reply)}</p><small>${E(by)}${c.repliedAt ? when(c.repliedAt) : ''}${c.status ? ' · ' + E(c.status) : ''}</small></div>` : ''}
+      ${c.reply ? `<div class="u8-prev"><b>이미 보낸 답변</b><p>${E(c.reply)}</p><small>${[c.repliedByName, c.repliedAt ? when(c.repliedAt) : '', c.status].filter(Boolean).map(E).join(' · ')}</small></div>` : ''}
       <form id="u8F" data-form="u8Reply"><input type="hidden" name="id" value="${E(c.id)}">
-        <div class="u8-quick">${QUICK.map((q) => `<button type="button" data-act="u8Q" data-t="${E(q)}">${E(q)}</button>`).join('')}</div>
+        <div class="u8-quick">${QUICK.map(([l, q]) => `<button type="button" data-act="u8Q" data-t="${E(q)}">${E(l)}</button>`).join('')}</div>
         <textarea name="reply" placeholder="답장을 적어 주세요. 누르면 위 문장이 들어가요" required>${E(c.reply || '')}</textarea>
         <label class="u8-done"><input type="checkbox" name="done" ${c.status === '처리중' ? '' : 'checked'}> 처리 끝(완료)으로 표시</label>
       </form>`;
