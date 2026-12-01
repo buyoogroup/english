@@ -156,11 +156,29 @@ section{padding:112px 0}
 .bz p{color:var(--sub);font-size:15.5px;line-height:1.7}
 .bz .lk{display:inline-flex;align-items:center;gap:4px;margin-top:auto;padding-top:14px;min-height:44px;color:var(--pri);font-weight:700;font-size:15px}
 .bz .lk .i{width:17px;height:17px}
+.bz .art{display:flex;align-items:center;justify-content:center}
+.bz .art:after{display:none}
+.a3{background:radial-gradient(300px 200px at 80% 0%,rgba(108,198,255,.35),transparent 70%),linear-gradient(160deg,#134a78,#0b2a45)}
+.a3 .ui{display:grid;gap:8px;width:76%;transform:rotate(-3deg)}
+.a3 .c1,.a3 .c2{background:#fff;border-radius:12px;padding:9px 11px;box-shadow:0 10px 22px rgba(0,0,0,.25);color:#141821;font-size:12.5px;font-weight:700;line-height:1.35}
+.a3 .c1{display:flex;align-items:center;gap:8px;width:82%;margin-left:auto}
+.a3 .c1 small,.a3 .c2 small{display:block;font-size:11px;color:#5d6878;font-weight:600}
+.a3 .ok{width:26px;height:26px;border-radius:8px;background:#e9f7ef;color:#1d8a4d;display:grid;place-items:center;flex:none}
+.a3 .ok .i{width:15px;height:15px;stroke-width:2.8}
+.a3 .c2 b{font-size:12.5px}
+.a3 .pb{height:6px;border-radius:999px;background:#e8eef4;margin:6px 0 5px;overflow:hidden}
+.a3 .pb i{display:block;width:90%;height:100%;background:linear-gradient(90deg,#36a2ec,#1784d1);border-radius:999px}
+.a4{background:radial-gradient(260px 180px at 15% 100%,rgba(23,132,209,.18),transparent 70%),linear-gradient(160deg,#eef7fe,#dcedfb)}
+.a4 .pct{text-align:center;color:var(--navy)}
+.a4 strong{display:block;font-size:64px;font-weight:800;letter-spacing:-3px;line-height:1;color:var(--pri)}
+.a4 strong em{font-style:normal;font-size:34px;letter-spacing:-1px;margin-left:2px}
+.a4 .pct span{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:700;background:#fff;padding:5px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(7,24,42,.08)}
+.a4 .no{background:rgba(11,42,69,.55)}
 .bz.it{background:linear-gradient(170deg,#0f3a60,#0b2a45);border-color:#0b2a45;color:#fff}
 .bz.it p{color:#b7cbe0}
 .bz.it .lk{color:var(--sky)}
 @media(max-width:1100px){.biz{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.biz{grid-template-columns:1fr;gap:12px}.bz{flex-direction:row}.bz .pic{width:104px;flex:none;aspect-ratio:auto;min-height:100%}.bz .pic:after{display:none}.bz .no{left:8px;top:8px;font-size:12px;padding:3px 8px}.bz .pic .itb{display:none}.bz .tx{padding:18px 18px 18px}.bz h3{font-size:18px;margin-bottom:6px}.bz p{font-size:15px;line-height:1.65}.bz .lk{padding-top:6px}}
+@media(max-width:560px){.a3 .ui{display:none}.a4 strong{font-size:34px;letter-spacing:-1.5px}.a4 strong em{font-size:20px}.a4 .pct span{display:none}.biz{grid-template-columns:1fr;gap:12px}.bz{flex-direction:row}.bz .pic{width:104px;flex:none;aspect-ratio:auto;min-height:100%}.bz .pic:after{display:none}.bz .no{left:8px;top:8px;font-size:12px;padding:3px 8px}.bz .pic .itb{display:none}.bz .tx{padding:18px 18px 18px}.bz h3{font-size:18px;margin-bottom:6px}.bz p{font-size:15px;line-height:1.65}.bz .lk{padding-top:6px}}
 
 /* 운영 방식 */
 .models{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
@@ -540,8 +558,8 @@ footer .cp{margin-top:16px;color:#5f7489}
     <div class="biz">
       <article class="bz rv"><div class="pic"><img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=640&h=420&fit=crop&q=75" alt="" loading="lazy"><span class="no">01</span></div><div class="tx"><h3>완벽한 자치컨설팅 시스템</h3><p>관리주체는 회비 수납만 담당합니다. 강사 섭외, 프로그램 기획, 시설 관리 등 모든 전문 업무를 저희가 전담합니다.</p></div></article>
       <article class="bz rv"><div class="pic"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=640&h=420&fit=crop&q=75" alt="" loading="lazy"><span class="no">02</span></div><div class="tx"><h3>전 연령 프리미엄 GX</h3><p>유아 동작 발달부터 요가·필라테스·댄스, 시니어 근력·균형 운동까지. 완성도 높은 수업을 단지 안에서 누립니다.</p></div></article>
-      <article class="bz it rv"><div class="pic"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=640&h=420&fit=crop&q=75" alt="" loading="lazy"><span class="no">03</span><span class="itb">IT</span></div><div class="tx"><h3>아파트홈 스마트 운영</h3><p>직접 만든 입주민 앱 하나로 신청·대기·출석·정산·소통을 통합해 투명하고 효율적인 운영을 실현합니다.</p><a class="lk" href="#platform">아파트홈 자세히 보기<svg class="i"><use href="#i-right"/></svg></a></div></article>
-      <article class="bz rv"><div class="pic"><img src="https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=640&h=420&fit=crop&q=75" alt="" loading="lazy"><span class="no">04</span></div><div class="tx"><h3>단지와 함께하는 수익 환원</h3><p>GX 총수입의 10%를 수강 인원과 관계없이 단지 잡수입으로 먼저 배분해 공동체의 혜택으로 돌려드립니다.</p></div></article>
+      <article class="bz it rv"><div class="pic art a3" aria-hidden="true"><span class="no">03</span><span class="itb">IT</span><div class="ui"><div class="c1"><span class="ok"><svg class="i"><use href="#i-check"/></svg></span><span><small>요가 초급반</small>QR 출석 완료</span></div><div class="c2"><b>필라테스 저녁반</b><div class="pb"><i></i></div><small>18 / 20명 · 자동 대기</small></div></div></div><div class="tx"><h3>아파트홈 스마트 운영</h3><p>직접 만든 입주민 앱 하나로 신청·대기·출석·정산·소통을 통합해 투명하고 효율적인 운영을 실현합니다.</p><a class="lk" href="#platform">아파트홈 자세히 보기<svg class="i"><use href="#i-right"/></svg></a></div></article>
+      <article class="bz rv"><div class="pic art a4" aria-hidden="true"><span class="no">04</span><div class="pct"><strong>10<em>%</em></strong><span>GX 총수입 단지 환원</span></div></div><div class="tx"><h3>단지와 함께하는 수익 환원</h3><p>GX 총수입의 10%를 수강 인원과 관계없이 단지 잡수입으로 먼저 배분해 공동체의 혜택으로 돌려드립니다.</p></div></article>
     </div>
   </div>
 </section>
