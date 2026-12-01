@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>(주)선라이즈컨설팅 | 주거문화의 새로운 기준 · 아파트홈 총괄 운영사</title>
+<meta name="description" content="2012년부터 아파트 커뮤니티센터를 운영해 온 (주)선라이즈컨설팅. 입주민 앱 아파트홈을 직접 만들고 운영하는 커뮤니티 운영 IT 기업입니다.">
+<meta name="keywords" content="선라이즈컨설팅, 아파트홈, 아파트 커뮤니티 운영, 커뮤니티센터 위탁, GX 운영, 커뮤니티 컨설팅, 입주민 앱, 직접투자형 피트니스, 대구 아파트 커뮤니티">
+<link rel="icon" href="/sc-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="/sc-logo.png">
+<link rel="canonical" href="https://sunriseconsulting.co.kr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="(주)선라이즈컨설팅">
+<meta property="og:title" content="(주)선라이즈컨설팅 | 아파트 커뮤니티 운영 · 아파트홈 총괄 운영사">
+<meta property="og:description" content="현장 운영 14년, 이제는 입주민 앱 아파트홈으로. 아파트 커뮤니티를 더 쉽고 투명하게 만듭니다.">
+<meta property="og:url" content="https://sunriseconsulting.co.kr/">
+<meta property="og:image" content="https://sunriseconsulting.co.kr/og-image.jpg">
+<meta name="naver-site-verification" content="91c22b26424cea4fa4b25872e2aac5d0c5fcd7e2">
+<meta name="google-site-verification" content="lJgP7tpy-MLW-FMLOWlhhKncoHzuYlO8e3VoXsxI">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"(주)선라이즈컨설팅","url":"https://sunriseconsulting.co.kr/","logo":"https://sunriseconsulting.co.kr/sc-logo.png","telephone":"1533-9391","email":"parkjd0128@kakao.com","address":{"@type":"PostalAddress","streetAddress":"상록로 16길 41","addressLocality":"수성구","addressRegion":"대구광역시","addressCountry":"KR"}}
+</script>
+<style>
+:root{color-scheme:only light;--pri:#1784d1;--pri2:#0f6fb4;--deep:#0b2a45;--bg:#e8f4fc;--bg2:#f5f9fd;--line:#d9e8f4;--line2:#edf3f8;--tx:#181a22;--sub:#5b6676;--r:22px;--sh:0 1px 2px rgba(11,42,69,.04),0 8px 24px rgba(11,42,69,.06)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--tx);background:#fff;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;font-size:17px}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.nw{white-space:nowrap}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ibox{width:46px;height:46px;border-radius:14px;background:var(--bg);color:var(--pri);display:grid;place-items:center;flex:none}
+:focus-visible{outline:3px solid rgba(23,132,209,.45);outline-offset:2px;border-radius:12px}
+
+/* 단추: 모든 단추를 같은 모양으로 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;padding:0 26px;border-radius:16px;font-weight:700;font-size:16.5px;letter-spacing:-.2px;transition:background .2s,box-shadow .2s,transform .15s,border-color .2s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn .i{width:20px;height:20px}
+.btn.pri{background:var(--pri);color:#fff;box-shadow:0 6px 16px rgba(23,132,209,.28)}
+.btn.pri:hover{background:var(--pri2)}
+.btn.sub{background:#fff;color:var(--tx);border:1.5px solid var(--line);box-shadow:var(--sh)}
+.btn.sub:hover{border-color:#b9d7ee}
+.btn.sub .i{color:var(--pri)}
+.btn.sm{height:42px;padding:0 16px;font-size:15px;border-radius:12px}
+.btn.wide{width:100%}
+
+/* 상단 */
+.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
+.top.sc{border-bottom-color:var(--line2);box-shadow:0 4px 18px rgba(11,42,69,.05)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:68px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18.5px;letter-spacing:-.4px;line-height:1.25}
+.brand img{width:38px;height:38px;border-radius:11px}
+.brand small{display:block;font-size:11.5px;font-weight:600;color:var(--pri);letter-spacing:0}
+.nav{display:flex;gap:2px;margin-left:auto;margin-right:8px}
+.nav a{padding:9px 13px;border-radius:10px;font-size:15.5px;font-weight:600;color:#475263;transition:color .2s,background .2s}
+.nav a:hover{background:var(--bg2);color:var(--tx)}
+.nav a.on{color:var(--pri)}
+.tbtns{display:flex;gap:8px}
+.menu-b{display:none;margin-left:auto;width:46px;height:46px;border-radius:12px;align-items:center;justify-content:center}
+.menu-b:hover{background:var(--bg2)}
+.menu-b .i{width:26px;height:26px}
+@media(max-width:960px){.nav,.tbtns{display:none}.menu-b{display:flex}}
+/* 휴대폰 메뉴 */
+.sheet{position:fixed;inset:0;z-index:80;visibility:hidden}
+.sheet .dim{position:absolute;inset:0;background:rgba(11,28,44,.4);opacity:0;transition:opacity .25s}
+.sheet .pan{position:absolute;top:0;right:0;bottom:0;width:min(86vw,360px);background:#fff;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet.open{visibility:visible}.sheet.open .dim{opacity:1}.sheet.open .pan{transform:none}
+.pan .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pan .hd b{font-size:17px}
+.pan nav{display:flex;flex-direction:column}
+.pan nav a{display:flex;align-items:center;justify-content:space-between;padding:17px 6px;font-size:19px;font-weight:700;border-bottom:1px solid var(--line2)}
+.pan nav a .i{color:#9aa7b6;width:20px;height:20px}
+.pan .bt{margin-top:auto;display:grid;gap:10px}
+
+/* 첫 화면 */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#e8f4fc 0%,#f3f9fe 60%,#fff 100%)}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(23,132,209,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(23,132,209,.06) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.12fr .88fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:96px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);color:var(--pri);font-weight:700;font-size:14px;padding:8px 15px;border-radius:999px;box-shadow:var(--sh)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 4px rgba(23,132,209,.15)}
+.hero h1{font-size:48px;line-height:1.24;letter-spacing:-1.6px;font-weight:800;margin:22px 0 20px}
+.hero h1 em{font-style:normal;color:var(--pri)}
+.hero p.lead{font-size:18.5px;color:var(--sub);max-width:540px;line-height:1.7}
+.hero p.lead b{color:var(--tx)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font-size:14.5px;color:#475263;font-weight:600}
+.trust span{display:inline-flex;align-items:center;gap:6px}
+.trust .i{width:18px;height:18px;color:var(--pri);stroke-width:2.4}
+.hero-vis{position:relative;display:flex;justify-content:center;padding:10px 0}
+.hero-vis:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(23,132,209,.22),transparent 68%);top:50%;left:50%;transform:translate(-50%,-50%)}
+.phone{position:relative;width:286px;border-radius:42px;background:#0f1a26;padding:10px;box-shadow:0 40px 70px rgba(11,42,69,.22),0 0 0 1px rgba(0,0,0,.06)}
+.phone img{border-radius:32px;width:100%;background:#fff}
+.float{position:absolute;z-index:2;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:18px;padding:11px 15px 11px 11px;box-shadow:0 16px 34px rgba(11,42,69,.13);font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:11px;white-space:nowrap}
+.float small{display:block;font-size:12px;color:var(--sub);font-weight:600;line-height:1.2}
+.float .ibox{width:38px;height:38px;border-radius:11px}
+.float .ibox .i{width:19px;height:19px}
+.f1{left:0;top:18%}.f2{right:-8px;top:50%}.f3{left:16px;bottom:8%}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr;padding-top:44px;padding-bottom:84px;gap:40px}.hero h1{font-size:36px}.hero p.lead{font-size:17px}.phone{width:250px}.hero-vis:before{width:340px;height:340px}.f2{right:0}}
+@media(max-width:520px){.wrap{padding:0 20px}.hero h1{font-size:30px;letter-spacing:-1.1px}.cta{display:grid;grid-template-columns:1fr}.cta .btn{width:100%}.float{font-size:13px;padding:9px 12px 9px 9px}.float .ibox{width:32px;height:32px}.f1{left:-4px}.f2{right:-4px}.f3{display:none}}
+
+/* 숫자 */
+.stats{margin-top:-48px;position:relative;z-index:3}
+.stats .box{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 44px rgba(11,42,69,.09);display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:28px 18px;text-align:center}
+.stat+.stat{border-left:1px solid var(--line2)}
+.stat strong{display:block;font-size:36px;font-weight:800;letter-spacing:-1.2px;color:var(--deep);line-height:1.2}
+.stat strong small{font-size:17px;font-weight:700;margin-left:2px;letter-spacing:-.3px}
+.stat span{display:block;margin-top:6px;font-size:14.5px;color:var(--sub);font-weight:500}
+.partner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin-top:22px;font-size:14.5px;color:var(--sub)}
+.partner b{color:var(--tx);font-weight:700}
+.partner .dot{width:4px;height:4px;border-radius:50%;background:#c3d3e2}
+@media(max-width:760px){.stats .box{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line2)}.stat{padding:22px 12px}.stat strong{font-size:28px}.stat span{font-size:13.5px}.partner .dot{display:none}.partner{flex-direction:column}}
+
+/* 공통 구역 */
+section{padding:104px 0}
+.sec-h{max-width:720px;margin-bottom:48px}
+.sec-h .k{display:inline-block;color:var(--pri);font-weight:800;font-size:14.5px;letter-spacing:.3px}
+.sec-h h2{font-size:38px;line-height:1.3;letter-spacing:-1.2px;font-weight:800;margin:10px 0 14px}
+.sec-h p{color:var(--sub);font-size:17.5px;line-height:1.7}
+.center{text-align:center;margin-left:auto;margin-right:auto}
+.tint{background:var(--bg2)}
+@media(max-width:760px){section{padding:76px 0}.sec-h{margin-bottom:34px}.sec-h h2{font-size:28px;letter-spacing:-.8px}.sec-h p{font-size:16.5px}}
+
+/* 회사 소개: 어제와 오늘 */
+.evo{display:grid;grid-template-columns:1fr 72px 1fr;align-items:stretch}
+.evo .side{background:#fff;border:1px solid var(--line);border-radius:24px;padding:32px;box-shadow:var(--sh)}
+.evo .side.now{background:linear-gradient(155deg,#1b8ddb,#0b5f9e);color:#fff;border:0;box-shadow:0 22px 44px rgba(23,132,209,.26)}
+.evo .tag{display:inline-block;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--bg2);color:var(--sub)}
+.evo .now .tag{background:rgba(255,255,255,.18);color:#fff}
+.evo h3{font-size:23px;margin:16px 0 16px;letter-spacing:-.6px}
+.evo ul{list-style:none;display:grid;gap:12px}
+.evo li{display:flex;gap:11px;font-size:16.5px;align-items:flex-start;line-height:1.5}
+.evo li .i{width:22px;height:22px;padding:4px;border-radius:50%;background:var(--bg2);color:#8a97a6;stroke-width:2.6;margin-top:1px}
+.evo .now li .i{background:rgba(255,255,255,.2);color:#fff}
+.evo .arr{display:grid;place-items:center}
+.evo .arr span{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--pri);box-shadow:var(--sh)}
+@media(max-width:860px){.evo{grid-template-columns:1fr}.evo .arr{height:60px}.evo .arr span{transform:rotate(90deg)}.evo .side{padding:26px 22px}}
+
+/* 아파트홈 */
+.plat{background:linear-gradient(180deg,#0b2a45 0%,#0d3558 100%);color:#fff;position:relative;overflow:hidden}
+.plat:before{content:"";position:absolute;right:-220px;top:-240px;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(23,132,209,.42),transparent 66%)}
+.plat:after{content:"";position:absolute;left:-240px;bottom:-280px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(23,132,209,.22),transparent 66%)}
+.plat .wrap{position:relative;z-index:1}
+.plat .sec-h .k{color:#7cc4f5}
+.plat .sec-h p{color:#b8cbe0}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.who .col{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);border-radius:28px;padding:28px 22px 24px;display:flex;flex-direction:column;align-items:center}
+.who .phone{width:224px;padding:8px;border-radius:34px;background:#06121e;box-shadow:0 24px 44px rgba(0,0,0,.32)}
+.who .phone img{border-radius:27px;width:100%;height:auto;aspect-ratio:420/690;object-fit:cover;object-position:top}
+.who .phone img.fit{object-fit:contain}
+.who .role{display:inline-block;margin-top:24px;font-size:13px;font-weight:700;color:#7cc4f5;background:rgba(124,196,245,.12);padding:5px 12px;border-radius:999px}
+.who h3{margin:10px 0 16px;font-size:19px;text-align:center;letter-spacing:-.4px;font-weight:700}
+.who ul{list-style:none;width:100%;display:grid;gap:8px}
+.who li{background:rgba(255,255,255,.06);border-radius:14px;padding:12px 14px;font-size:15.5px;display:flex;gap:11px;align-items:center}
+.who li .i{width:20px;height:20px;color:#7cc4f5}
+@media(max-width:960px){.who{grid-template-columns:1fr;max-width:440px;margin:0 auto}}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.feat>div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);border-radius:22px;padding:22px}
+.feat .ibox{background:rgba(124,196,245,.14);color:#7cc4f5;width:42px;height:42px;border-radius:12px}
+.feat h4{font-size:16.5px;margin:14px 0 6px;letter-spacing:-.3px}
+.feat p{font-size:14.5px;color:#b8cbe0;line-height:1.6}
+@media(max-width:960px){.feat{grid-template-columns:1fr 1fr;max-width:640px;margin-left:auto;margin-right:auto}}
+@media(max-width:480px){.feat{grid-template-columns:1fr}}
+.plat .go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:44px}
+.plat .btn.sub{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25);box-shadow:none}
+.plat .btn.sub:hover{background:rgba(255,255,255,.14)}
+.plat .btn.sub .i{color:#fff}
+@media(max-width:520px){.plat .go{display:grid}.plat .go .btn{width:100%}}
+
+/* 운영 방식 */
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.model{background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px 26px;position:relative;box-shadow:var(--sh);display:flex;flex-direction:column}
+.model .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.model .cnt{font-size:13.5px;color:var(--sub);font-weight:600;background:var(--bg2);padding:5px 11px;border-radius:999px}
+.model h3{font-size:22px;letter-spacing:-.6px;margin-bottom:4px}
+.model .price{font-size:16.5px;font-weight:700;color:var(--pri);margin-bottom:14px}
+.model p{color:var(--sub);font-size:15.5px;line-height:1.65}
+.model ul{list-style:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line2);display:grid;gap:8px}
+.model li{display:flex;gap:8px;font-size:15px;color:#3b4554;align-items:flex-start}
+.model li .i{width:18px;height:18px;color:var(--pri);stroke-width:2.4;margin-top:3px}
+.model.best{border:2px solid var(--pri);box-shadow:0 18px 38px rgba(23,132,209,.14)}
+.model .badge{position:absolute;top:-13px;left:24px;background:var(--pri);color:#fff;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px}
+@media(max-width:900px){.models{grid-template-columns:1fr;max-width:560px}}
+
+/* 운영 단지 */
+.apts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.apt{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(11,42,69,.03)}
+.apt .ibox{width:44px;height:44px;border-radius:13px}
+.apt>div{min-width:0}
+.apt h4{font-size:16.5px;letter-spacing:-.3px;font-weight:700;line-height:1.4}
+.apt .m{font-size:14px;color:var(--sub)}
+.apt .t{margin-left:auto;flex:none;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--bg);color:var(--pri)}
+.apt .t.c{background:#fff4e0;color:#a86200}
+.apt .t.w{background:#e9f7ef;color:#1d8a4d}
+.apt .new{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:#ff6b3d;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.done{margin-top:16px;font-size:15px;color:var(--sub);background:var(--bg2);border-radius:16px;padding:15px 18px}
+.done b{color:var(--tx)}
+@media(max-width:760px){.apts{grid-template-columns:1fr}}
+
+/* 프로그램 */
+.progs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.prog{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 22px;box-shadow:var(--sh)}
+.prog h3{font-size:19px;margin:16px 0 12px;letter-spacing:-.4px}
+.prog .tags{display:flex;flex-wrap:wrap;gap:6px}
+.prog .tags span{font-size:13.5px;background:var(--bg2);padding:5px 10px;border-radius:8px;color:#3b4554;font-weight:500}
+@media(max-width:960px){.progs{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.progs{grid-template-columns:1fr}}
+.mou{margin-top:18px;display:grid;grid-template-columns:260px 1fr;gap:26px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--sh)}
+.mou img{width:100%;height:170px;object-fit:cover;border-radius:14px;background:var(--bg)}
+.mou .k{font-size:13px;font-weight:700;color:var(--pri)}
+.mou h4{font-size:19px;margin:4px 0 6px;letter-spacing:-.4px}
+.mou p{color:var(--sub);font-size:15.5px;line-height:1.65}
+@media(max-width:700px){.mou{grid-template-columns:1fr;gap:16px}.mou img{height:200px}}
+
+/* 연혁 */
+.tl{max-width:860px;margin:0 auto}
+.ty{display:grid;grid-template-columns:110px 1fr;gap:28px;position:relative;padding-bottom:30px}
+.ty:before{content:"";position:absolute;left:131px;top:16px;bottom:-14px;width:2px;background:var(--line)}
+.ty:last-child:before{display:none}
+.ty .y{font-weight:800;font-size:22px;color:var(--deep);text-align:right;letter-spacing:-.6px;padding-top:4px}
+.ty .y small{display:block;font-size:13px;font-weight:600;color:var(--sub);letter-spacing:0}
+.ty .items{display:grid;gap:8px;position:relative;padding-left:22px}
+.ty .items:after{content:"";position:absolute;left:-4px;top:12px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--pri)}
+.ev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px;font-size:16px;display:flex;gap:12px;align-items:baseline;line-height:1.5}
+.ev b{flex:none;color:var(--pri);font-weight:700;font-size:14px;min-width:42px}
+.ev.it{border-color:#b9dbf3;background:linear-gradient(90deg,#eef7fe,#fff 70%)}
+.ev .itb{flex:none;margin-left:auto;font-size:11.5px;font-weight:800;color:#fff;background:var(--pri);padding:2px 8px;border-radius:999px;align-self:center}
+@media(max-width:600px){.ty{grid-template-columns:1fr;gap:10px;padding-bottom:26px}.ty:before{display:none}.ty .y{text-align:left;font-size:20px;display:flex;align-items:baseline;gap:8px}.ty .items{padding-left:0}.ty .items:after{display:none}.ev{font-size:15px;flex-wrap:wrap;gap:4px 10px}}
+
+/* 대표 인사 */
+.ceo{display:grid;grid-template-columns:320px 1fr;gap:48px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:28px;padding:36px;box-shadow:var(--sh)}
+.ceo img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:22px;background:var(--bg)}
+.ceo .k{color:var(--pri);font-weight:800;font-size:14.5px}
+.ceo blockquote{font-size:26px;font-weight:700;line-height:1.48;letter-spacing:-.8px;margin:12px 0 20px}
+.ceo blockquote em{font-style:normal;color:var(--pri)}
+.ceo p{color:var(--sub);font-size:16.5px;margin-bottom:10px;line-height:1.75}
+.ceo .sign{margin-top:22px;display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:19px}
+.ceo .sign small{color:var(--sub);font-weight:500;font-size:14.5px}
+@media(max-width:860px){.ceo{grid-template-columns:1fr;padding:24px;gap:26px}.ceo img{max-width:280px;aspect-ratio:1}.ceo blockquote{font-size:21px}}
+
+/* 문의 */
+.contact{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.cbox{background:linear-gradient(150deg,#1b8ddb,#0b5f9e);color:#fff;border-radius:28px;padding:38px;position:relative;overflow:hidden}
+.cbox:after{content:"";position:absolute;right:-120px;bottom:-140px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.08)}
+.cbox>*{position:relative;z-index:1}
+.cbox h2{font-size:31px;letter-spacing:-1px;line-height:1.35;margin-bottom:10px}
+.cbox p{color:#d6ebfb;font-size:16.5px}
+.clist{display:grid;gap:10px;margin-top:26px}
+.clist a{display:flex;align-items:center;gap:14px;background:#fff;color:var(--tx);border-radius:18px;padding:15px 18px;transition:transform .15s,box-shadow .2s;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.clist a:hover{box-shadow:0 12px 26px rgba(0,0,0,.14)}
+.clist a:active{transform:scale(.99)}
+.clist small{display:block;font-size:13.5px;color:var(--sub);font-weight:600}
+.clist strong{font-size:21px;letter-spacing:-.3px}
+.clist .go{margin-left:auto;color:var(--pri);font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:2px}
+.clist .go .i{width:18px;height:18px}
+.info{background:#fff;border:1px solid var(--line);border-radius:28px;padding:32px;box-shadow:var(--sh)}
+.info h3{font-size:18px;margin-bottom:18px;letter-spacing:-.3px}
+.info dl{display:grid;gap:0}
+.info dl>div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--line2)}
+.info dt{font-size:14.5px;color:var(--sub);font-weight:600}
+.info dd{font-size:16px;font-weight:600}
+.info dd a{color:var(--pri)}
+@media(max-width:860px){.contact{grid-template-columns:1fr}.cbox{padding:28px 22px}.cbox h2{font-size:25px}.info{padding:24px 22px}.clist strong{font-size:19px}.clist .go span{display:none}}
+@media(max-width:400px){.info dl>div{grid-template-columns:1fr;gap:2px}}
+
+/* 바닥 */
+footer{background:#0b1c2c;color:#9fb1c4;padding:48px 0 52px;font-size:14px}
+footer .row{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+footer .row img{width:40px;height:40px;border-radius:10px}
+footer .row b{color:#fff;font-size:17px}
+footer p{line-height:1.85}
+footer a.ah{color:#7cc4f5;font-weight:700}
+footer .cp{margin-top:16px;color:#6f8399}
+
+/* 휴대폰 아래 고정 단추 */
+.mbar{display:none}
+@media(max-width:760px){body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.mbar{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transform:translateY(110%);transition:transform .3s}.mbar.show{transform:none}.mbar .btn{width:100%;height:52px}}
+
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rv.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- 선 그림 아이콘 모음 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="18" rx="1.5"/><path d="M14 9h4.5A1.5 1.5 0 0 1 20 10.5V21M7.5 7h3M7.5 11h3M7.5 15h3M3 21h18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13 6.5 5h11L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13h4.5l1 2h5l1-2H20"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V8M17 16v-7"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19 6v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-yoga" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M5 11c2.5 1 4.5 1 7 1s4.5 0 7-1M12 12v4M7.5 20l4.5-4 4.5 4"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19 13 11"/></symbol>
+  <symbol id="i-baby" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 10.5h.01M15 10.5h.01M9.5 15a3.5 3.5 0 0 0 5 0M12 3.5c-1 1.5-.5 3 1 3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8l-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M3 10v4M6 7.5v9M18 7.5v9M21 10v4M6 12h12"/></symbol>
+  <symbol id="i-handshake" viewBox="0 0 24 24"><path d="m11 7 2-2 3.5 3.5L21 7v7l-5 5-6-6 2.5-2.5"/><path d="M3 7l4.5 1.5L10 6M3 7v7l4 4 1.5-1.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a href="#" class="brand" aria-label="선라이즈컨설팅 처음으로"><img src="/sc-logo.png" alt=""><span><small>아파트홈 총괄 운영사</small>선라이즈컨설팅</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#about">회사 소개</a>
+      <a href="#platform">아파트홈</a>
+      <a href="#service">운영 방식</a>
+      <a href="#sites">운영 단지</a>
+      <a href="#history">연혁</a>
+      <a href="#contact">문의</a>
+    </nav>
+    <div class="tbtns">
+      <a class="btn sub sm" href="https://apt-home.co.kr" target="_blank" rel="noopener">입주민 앱</a>
+      <a class="btn pri sm" href="#contact">운영 문의</a>
+    </div>
+    <button class="menu-b" id="menuOpen" aria-label="메뉴 열기"><svg class="i"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="dim" data-close></div>
+  <div class="pan" role="dialog" aria-label="메뉴">
+    <div class="hd"><b>메뉴</b><button class="menu-b" style="display:flex" data-close aria-label="메뉴 닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <nav>
+      <a href="#about" data-close>회사 소개<svg class="i"><use href="#i-right"/></svg></a>
+      <a href="#platform" data-close>아파트홈<svg class="i"><use href="#i-right"/></svg></a>
+      <a href="#service" data-close>운영 방식<svg class="i"><use href="#i-right"/></svg></a>
+      <a href="#sites" data-close>운영 단지<svg class="i"><use href="#i-right"/></svg></a>
+      <a href="#history" data-close>연혁<svg class="i"><use href="#i-right"/></svg></a>
+      <a href="#contact" data-close>문의<svg class="i"><use href="#i-right"/></svg></a>
+    </nav>
+    <div class="bt">
+      <a class="btn sub wide" href="https://apt-home.co.kr" target="_blank" rel="noopener"><svg class="i"><use href="#i-home"/></svg>입주민 앱 아파트홈</a>
+      <a class="btn pri wide" href="tel:15339391"><svg class="i"><use href="#i-phone"/></svg>1533-9391 전화 문의</a>
+    </div>
+  </div>
+</div>
+
+<main>
+<!-- 첫 화면 -->
+<section class="hero" style="padding:0">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><i></i>커뮤니티 운영 전문 기업 · 아파트홈 총괄 운영사</span>
+      <h1><span class="nw">주거문화의 새로운 기준,</span><br><em>선라이즈컨설팅</em>이 <span class="nw">만들어갑니다</span></h1>
+      <p class="lead">10년 이상의 현장 전문성과 '자치컨설팅' 시스템의 선구자로서 커뮤니티를 '생활의 거점'으로 진화시킵니다. 이제는 직접 만든 입주민 앱 <b>아파트홈</b>으로 신청부터 출석, 정산까지 디지털로 바꿔 입주민의 삶의 질과 아파트 자산가치를 함께 높입니다.</p>
+      <div class="cta">
+        <a class="btn pri" href="#contact"><svg class="i"><use href="#i-phone"/></svg>우리 단지 운영 문의</a>
+        <a class="btn sub" href="https://apt-home.co.kr" target="_blank" rel="noopener"><svg class="i"><use href="#i-home"/></svg>입주민 앱 아파트홈</a>
+      </div>
+      <div class="trust">
+        <span><svg class="i"><use href="#i-check"/></svg>대구·경북 8개 단지 운영 중</span>
+        <span><svg class="i"><use href="#i-check"/></svg>단지 비용 부담 없는 GX 운영</span>
+        <span><svg class="i"><use href="#i-check"/></svg>영유아 프로그램 독점 협약</span>
+      </div>
+    </div>
+    <div class="hero-vis">
+      <div class="phone"><img src="/app-home.jpg" alt="아파트홈 입주민 첫 화면" width="420" height="804"></div>
+      <div class="float f1"><span class="ibox"><svg class="i"><use href="#i-mobile"/></svg></span><span><small>입주민</small>휴대폰으로 신청 끝</span></div>
+      <div class="float f2"><span class="ibox"><svg class="i"><use href="#i-qr"/></svg></span><span><small>강사</small>QR로 출석 자동 기록</span></div>
+      <div class="float f3"><span class="ibox"><svg class="i"><use href="#i-chart"/></svg></span><span><small>관리사무소</small>정산 서류 자동 작성</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 숫자 -->
+<div class="stats">
+  <div class="wrap">
+    <div class="box rv">
+      <div class="stat"><strong>14<small>년</small></strong><span>2012년부터 현장 운영</span></div>
+      <div class="stat"><strong>8<small>개 단지</small></strong><span>지금 운영 중</span></div>
+      <div class="stat"><strong>8,659<small>세대</small></strong><span>운영 단지 입주민</span></div>
+      <div class="stat"><strong>14<small>개 단지</small></strong><span>누적 운영 단지</span></div>
+    </div>
+    <div class="partner rv"><span>업무 제휴 <b>(주)대교에듀캠프</b></span><span class="dot"></span><span>영유아 프로그램 <b>대구·경북 독점 협약</b></span></div>
+  </div>
+</div>
+
+<!-- 회사 소개 -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="k">회사 소개</span>
+      <h2>현장을 아는 운영사가<br>직접 만든 IT 플랫폼</h2>
+      <p>강사 섭외, 시간표, 신청과 대기, 출석, 정산까지. 오랫동안 종이와 단체 대화방으로 하던 일을 아파트홈 하나로 옮겼습니다. 운영을 해 본 회사가 만들었기에 현장에서 정말 필요한 기능만 담았습니다.</p>
+    </div>
+    <div class="evo rv">
+      <div class="side">
+        <span class="tag">예전 방식</span>
+        <h3>사람이 하나하나 챙기던 운영</h3>
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg>종이 신청서와 전화 접수, 선착순 다툼</li>
+          <li><svg class="i"><use href="#i-check"/></svg>출석부 손으로 작성, 강사 급여 손 계산</li>
+          <li><svg class="i"><use href="#i-check"/></svg>관리비 부과 자료를 매달 새로 정리</li>
+          <li><svg class="i"><use href="#i-check"/></svg>공지는 게시판과 단체 대화방에 흩어짐</li>
+        </ul>
+      </div>
+      <div class="arr"><span><svg class="i"><use href="#i-arrow"/></svg></span></div>
+      <div class="side now">
+        <span class="tag">선라이즈컨설팅 × 아파트홈</span>
+        <h3>앱 하나로 돌아가는 운영</h3>
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg>휴대폰으로 신청, 정원이 차면 자동 대기</li>
+          <li><svg class="i"><use href="#i-check"/></svg>입장 QR과 수업 출석이 한 번에 기록</li>
+          <li><svg class="i"><use href="#i-check"/></svg>부과 요청서·매출·강사 급여표 자동 작성</li>
+          <li><svg class="i"><use href="#i-check"/></svg>공지·문의·알림이 한 곳에서, 밤에는 조용히</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 아파트홈 -->
+<section class="plat" id="platform">
+  <div class="wrap">
+    <div class="sec-h center rv">
+      <span class="k">아파트홈 · apt-home.co.kr</span>
+      <h2>입주민, 강사, 관리사무소가<br>한 플랫폼에서 만납니다</h2>
+      <p>선라이즈컨설팅은 아파트홈의 총괄 운영사입니다. 기획부터 개발, 운영, 데이터 관리까지 직접 맡습니다.</p>
+    </div>
+    <div class="who">
+      <div class="col rv">
+        <div class="phone"><img class="fit" src="/app-login.jpg" alt="아파트홈 가입 화면" loading="lazy" width="420" height="604"></div>
+        <span class="role">입주민</span>
+        <h3>설치 없이 카카오·네이버로 가입</h3>
+        <ul>
+          <li><svg class="i"><use href="#i-edit"/></svg>프로그램 신청과 자동 대기</li>
+          <li><svg class="i"><use href="#i-qr"/></svg>커뮤니티센터 입장 QR</li>
+          <li><svg class="i"><use href="#i-chat"/></svg>강사님께 바로 질문</li>
+        </ul>
+      </div>
+      <div class="col rv">
+        <div class="phone"><img src="/app-trainer.jpg" alt="아파트홈 강사 화면" loading="lazy" width="420" height="690"></div>
+        <span class="role">강사</span>
+        <h3>내 수업 신청자와 출석을 한눈에</h3>
+        <ul>
+          <li><svg class="i"><use href="#i-scan"/></svg>QR 스캔으로 출석 체크</li>
+          <li><svg class="i"><use href="#i-inbox"/></svg>수강생 질문함과 운영사 문의</li>
+          <li><svg class="i"><use href="#i-bell"/></svg>수업 전날 자동 안내</li>
+        </ul>
+      </div>
+      <div class="col rv">
+        <div class="phone"><img src="/app-admin.jpg" alt="아파트홈 관리자 화면" loading="lazy" width="420" height="753"></div>
+        <span class="role">관리사무소 · 운영사</span>
+        <h3>단지 현황과 할 일을 첫 화면에</h3>
+        <ul>
+          <li><svg class="i"><use href="#i-chart"/></svg>정산 서류와 마감 보고서 자동</li>
+          <li><svg class="i"><use href="#i-users"/></svg>가입 승인·문의 답변 한 화면</li>
+          <li><svg class="i"><use href="#i-layers"/></svg>여러 단지를 한 번에 관리</li>
+        </ul>
+      </div>
+    </div>
+    <div class="feat">
+      <div class="rv"><span class="ibox"><svg class="i"><use href="#i-shield"/></svg></span><h4>개인정보 보호</h4><p>연락처는 가려 두고 필요할 때 한 명씩 열람, 열람 기록이 남습니다.</p></div>
+      <div class="rv"><span class="ibox"><svg class="i"><use href="#i-db"/></svg></span><h4>매일 자동 백업</h4><p>신청·출석·정산 자료를 매일 자동으로 백업합니다.</p></div>
+      <div class="rv"><span class="ibox"><svg class="i"><use href="#i-moon"/></svg></span><h4>배려하는 알림</h4><p>중요한 소식만 휴대폰으로, 밤에는 쉬고 아침에 모아서 알려 드립니다.</p></div>
+      <div class="rv"><span class="ibox"><svg class="i"><use href="#i-eye"/></svg></span><h4>누구나 쉬운 화면</h4><p>큰 글씨와 단순한 단추로 어르신도 혼자 신청할 수 있습니다.</p></div>
+    </div>
+    <div class="go">
+      <a class="btn pri" href="https://apt-home.co.kr" target="_blank" rel="noopener"><svg class="i"><use href="#i-home"/></svg>아파트홈 바로가기</a>
+      <a class="btn sub" href="#contact"><svg class="i"><use href="#i-phone"/></svg>우리 단지 도입 문의</a>
+    </div>
+  </div>
+</section>
+
+<!-- 운영 방식 -->
+<section id="service" class="tint">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="k">운영 방식</span>
+      <h2>단지 상황에 맞춰<br>세 가지로 운영합니다</h2>
+      <p>어떤 방식이든 아파트홈이 함께 들어갑니다. 신청, 출석, 정산이 처음부터 자동으로 돌아갑니다.</p>
+    </div>
+    <div class="models">
+      <div class="model best rv">
+        <span class="badge">가장 많이 선택</span>
+        <div class="hd"><span class="ibox"><svg class="i"><use href="#i-yoga"/></svg></span><span class="cnt">5개 단지 운영 중</span></div>
+        <h3>GX 프로그램 운영</h3>
+        <div class="price">단지 부담 비용 없음</div>
+        <p>강사 섭외부터 시간표, 모집, 출석, 정산까지 모두 맡습니다.</p>
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg>GX 매출의 10%를 단지에 환원</li>
+          <li><svg class="i"><use href="#i-check"/></svg>성인·시니어·영유아 프로그램</li>
+        </ul>
+      </div>
+      <div class="model rv">
+        <div class="hd"><span class="ibox"><svg class="i"><use href="#i-handshake"/></svg></span><span class="cnt">2개 단지 운영 중</span></div>
+        <h3>운영 컨설팅</h3>
+        <div class="price">월 40만 원 (부가세 별도)</div>
+        <p>단지가 직접 운영하면서 필요한 부분을 저희가 돕습니다.</p>
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg>프로그램 구성과 강사 관리</li>
+          <li><svg class="i"><use href="#i-check"/></svg>운영 체계와 아파트홈 사용 지원</li>
+        </ul>
+      </div>
+      <div class="model rv">
+        <div class="hd"><span class="ibox"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="cnt">1개 단지 운영 중</span></div>
+        <h3>커뮤니티센터 위탁 운영</h3>
+        <div class="price">센터 전체 운영</div>
+        <p>헬스, GX, 기구 필라테스까지 커뮤니티센터 전체를 맡아 운영합니다.</p>
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg>직접 투자형 피트니스 클럽 운영 모델</li>
+          <li><svg class="i"><use href="#i-check"/></svg>단지 비용 부담 없이 프리미엄 시설 구축</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 운영 단지 -->
+<section id="sites">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="k">운영 단지</span>
+      <h2>지금 8개 단지, 8,659세대와<br>함께하고 있습니다</h2>
+      <p>대구를 중심으로 경북까지, 단지마다 맞춤 운영을 하고 있습니다.</p>
+    </div>
+    <div class="apts">
+      <div class="apt rv"><span class="ibox"><svg class="i"><use href="#i-building"/></svg></span><div><h4>신경주 유보라 아이비파크 1.0<span class="new">신규</span></h4><div class="m">1,100세대 · 2026.12부터</div></div><span class="t">GX 운영</span></div>
+      <div class="apt rv"><span class="ibox"><svg class="i"><use href="#i-building"/></svg></span><div><h4>반월당역 반도유보라<span class="new">신규</span></h4><div class="m">147세대 · 2026.12부터 · 직접 투자형 피트니스</div></div><span class="t w">위탁</span></div>
+      <div class="apt rv"><span class="ibox"><svg class="i"><use href="#i-building"/></svg></span><div><h4>LH 뉴웰시티</h4><div class="m">1,812세대 · 2026.09부터</div></div><span class="t">GX 운영</span></div>
+      <div class="apt rv"><span class="ibox"><svg class="i"><use href="#i-building"/></svg></span><div><h4>서재 메가시티 태왕아너스</h4><div class="m">939세대 · 2026.04부터</div></div><span class="t c">컨설팅</span></div>
+      <div class="apt rv"><span class="ibox"><svg class="i"><use href="#i-building"/></svg></span><div><h4>힐스테이트 도원센트럴</h4><div class="m">894세대 · 2025.11부터</div></div><span class="t">GX 운영</span></div>
+      <div class="apt rv"><span class="ibox"><svg class="i"><use href="#i-building"/></svg></span><div><h4>서대구역 화성파크드림</h4><div class="m">1,594세대 · 2025.04부터</div></div><span class="t c">컨설팅</span></div>
+      <div class="apt rv"><span class="ibox"><svg class="i"><use href="#i-building"/></svg></span><div><h4>수성 포레스트 스위첸</h4><div class="m">755세대 · 2025.04부터</div></div><span class="t">GX 운영</span></div>
+      <div class="apt rv"><span class="ibox"><svg class="i"><use href="#i-building"/></svg></span><div><h4>서대구KTX 영무예다음</h4><div class="m">1,418세대 · 2025.03부터</div></div><span class="t">GX 운영</span></div>
+    </div>
+    <div class="done rv">운영을 마친 단지까지 합치면 <b>누적 14개 단지, 약 1만 4천 세대</b>입니다. (수성범어W, 달서SK뷰, 교대역 푸르지오 트레힐즈 등)</div>
+  </div>
+</section>
+
+<!-- 프로그램 -->
+<section id="program" class="tint">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="k">프로그램</span>
+      <h2>아이부터 어르신까지,<br>온 가족이 다니는 커뮤니티센터</h2>
+    </div>
+    <div class="progs">
+      <div class="prog rv"><span class="ibox"><svg class="i"><use href="#i-yoga"/></svg></span><h3>성인</h3><div class="tags"><span>요가</span><span>필라테스</span><span>줌바</span><span>라인댄스</span><span>스트레칭·코어</span><span>자이로키네시스</span><span>굿볼</span></div></div>
+      <div class="prog rv"><span class="ibox"><svg class="i"><use href="#i-leaf"/></svg></span><h3>시니어</h3><div class="tags"><span>근력 운동</span><span>유산소</span><span>바른 자세</span></div></div>
+      <div class="prog rv"><span class="ibox"><svg class="i"><use href="#i-baby"/></svg></span><h3>영유아</h3><div class="tags"><span>트니트니</span><span>롤리폴리</span><span>아기별 오감</span><span>풀잎아이</span></div></div>
+      <div class="prog rv"><span class="ibox"><svg class="i"><use href="#i-star"/></svg></span><h3>특강</h3><div class="tags"><span>원데이 클래스</span><span>계절 특강</span><span>단지 맞춤 행사</span></div></div>
+    </div>
+    <div class="mou rv">
+      <img src="/mou1.jpg" alt="대교에듀캠프 업무 제휴 협약" loading="lazy">
+      <div>
+        <span class="k">업무 제휴 · 2025.12</span>
+        <h4>(주)대교에듀캠프 유아 체육·교육 협약</h4>
+        <p>트니트니, 롤리폴리, 아기별 오감, 풀잎아이 프로그램을 대구·경북 지역 단지에 독점으로 운영하고, 대교에듀캠프와 함께 유아 체육·교육 프로그램을 넓혀 갑니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 연혁 -->
+<section id="history">
+  <div class="wrap">
+    <div class="sec-h center rv">
+      <span class="k">연혁</span>
+      <h2>현장 운영에서 IT 플랫폼까지</h2>
+      <p>파란색으로 표시한 칸은 아파트홈 관련 이력입니다.</p>
+    </div>
+    <div class="tl">
+      <div class="ty rv"><div class="y">2026</div><div class="items">
+        <div class="ev"><b>12월</b><span>신경주 유보라 아이비파크 1.0 GX 운영, 반월당역 반도유보라 위탁 운영 시작</span></div>
+        <div class="ev it"><b>연중</b><span>아파트홈 개발 지원 및 운영 총괄 (강사 QR 출석, 휴대폰 알림, 정산 서류 자동 작성, 강사님께 질문)</span><span class="itb">IT</span></div>
+        <div class="ev"><b>9월</b><span>LH 뉴웰시티 GX 운영 시작</span></div>
+        <div class="ev"><b>4월</b><span>서재 메가시티 태왕아너스 운영 컨설팅 시작</span></div>
+      </div></div>
+      <div class="ty rv"><div class="y">2025</div><div class="items">
+        <div class="ev"><b>12월</b><span>(주)대교에듀캠프 유아 체육·교육 업무 제휴 협약</span></div>
+        <div class="ev"><b>11월</b><span>힐스테이트 도원센트럴 GX 운영 시작</span></div>
+        <div class="ev it"><b>연중</b><span>입주민 앱 운영 시작, 아파트홈으로 발전</span><span class="itb">IT</span></div>
+        <div class="ev"><b>연중</b><span>영유아 프로그램 대구·경북 독점 협약 (트니트니, 롤리폴리, 아기별 오감, 풀잎아이)</span></div>
+        <div class="ev"><b>4월</b><span>서대구역 화성파크드림 운영 컨설팅, 수성 포레스트 스위첸 GX 운영 시작</span></div>
+        <div class="ev"><b>3월</b><span>서대구KTX 영무예다음 GX 운영 시작</span></div>
+      </div></div>
+      <div class="ty rv"><div class="y">2024</div><div class="items">
+        <div class="ev"><b>설립</b><span>(주)선라이즈컨설팅 법인 설립</span></div>
+        <div class="ev"><b>연중</b><span>(주)트럼프스포츠 스포츠센터 총괄 운영</span></div>
+      </div></div>
+      <div class="ty rv"><div class="y">2012<small>~2023</small></div><div class="items">
+        <div class="ev"><b>현장</b><span>아파트 커뮤니티센터 현장 운영 (제드 커뮤니티센터, 범어 두산위브, 월배아이파크 2차 등)</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 대표 인사 -->
+<section class="tint" id="ceo">
+  <div class="wrap">
+    <div class="ceo rv">
+      <img src="/ceo.jpg" alt="박정동 대표" loading="lazy">
+      <div>
+        <span class="k">대표 인사</span>
+        <blockquote>“커뮤니티센터는 운동하는 곳을 넘어<br><em>이웃이 만나는 생활의 중심</em>이 되어야 합니다.”</blockquote>
+        <p>2012년부터 아파트 커뮤니티 현장을 지켜 오며, 입주민 한 분 한 분이 편하게 이용하는 센터를 만드는 데 힘써 왔습니다.</p>
+        <p>이제 그 경험을 아파트홈이라는 플랫폼에 담아, 더 많은 단지가 쉽고 투명하게 커뮤니티를 운영하도록 돕겠습니다. 입주민의 삶의 질과 단지의 가치를 함께 높이겠습니다.</p>
+        <div class="sign"><small>(주)선라이즈컨설팅 대표</small>박정동</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 문의 -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <div class="cbox rv">
+        <h2>우리 단지 커뮤니티,<br>편하게 물어보세요</h2>
+        <p>운영 방식 상담부터 아파트홈 도입까지 담당자가 직접 안내해 드립니다.</p>
+        <div class="clist">
+          <a href="tel:15339391"><span class="ibox"><svg class="i"><use href="#i-phone"/></svg></span><span><small>대표 전화</small><strong>1533-9391</strong></span><span class="go"><span>전화하기</span><svg class="i"><use href="#i-right"/></svg></span></a>
+          <a href="tel:01099880199"><span class="ibox"><svg class="i"><use href="#i-mobile"/></svg></span><span><small>담당자 직통</small><strong>010-9988-0199</strong></span><span class="go"><span>전화하기</span><svg class="i"><use href="#i-right"/></svg></span></a>
+          <a href="mailto:parkjd0128@kakao.com"><span class="ibox"><svg class="i"><use href="#i-mail"/></svg></span><span><small>이메일</small><strong style="font-size:17.5px">parkjd0128@kakao.com</strong></span><span class="go"><svg class="i"><use href="#i-right"/></svg></span></a>
+        </div>
+      </div>
+      <div class="info rv">
+        <h3>회사 정보</h3>
+        <dl>
+          <div><dt>회사명</dt><dd>(주)선라이즈컨설팅</dd></div>
+          <div><dt>대표</dt><dd>박정동</dd></div>
+          <div><dt>본사</dt><dd>대구광역시 수성구 상록로 16길 41</dd></div>
+          <div><dt>서울 지사</dt><dd>서울특별시 송파구 동남로 126, 4층</dd></div>
+          <div><dt>운영 플랫폼</dt><dd><a href="https://apt-home.co.kr" target="_blank" rel="noopener">아파트홈 (apt-home.co.kr)</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row"><img src="/sc-logo.png" alt=""><b>(주)선라이즈컨설팅</b></div>
+    <p>대표 박정동 · 사업자등록번호 788-81-00701<br>
+    본사 대구광역시 수성구 상록로 16길 41 · 서울 지사 서울특별시 송파구 동남로 126, 4층<br>
+    대표 전화 1533-9391 · parkjd0128@kakao.com<br>
+    입주민 앱 <a class="ah" href="https://apt-home.co.kr" target="_blank" rel="noopener">아파트홈</a> 총괄 운영</p>
+    <p class="cp">© 2026 (주)선라이즈컨설팅</p>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar">
+  <a class="btn sub" href="https://apt-home.co.kr" target="_blank" rel="noopener">입주민 앱</a>
+  <a class="btn pri" href="tel:15339391"><svg class="i"><use href="#i-phone"/></svg>전화 문의</a>
+</div>
+
+<script>
+(function(){
+  var top=document.getElementById('top'),mbar=document.getElementById('mbar');
+  function onScroll(){var y=window.scrollY;top.classList.toggle('sc',y>8);mbar.classList.toggle('show',y>360)}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  // 휴대폰 메뉴
+  var sh=document.getElementById('sheet');
+  function setOpen(o){sh.classList.toggle('open',o);sh.setAttribute('aria-hidden',o?'false':'true');document.body.style.overflow=o?'hidden':''}
+  document.getElementById('menuOpen').addEventListener('click',function(){setOpen(true)});
+  sh.querySelectorAll('[data-close]').forEach(function(e){e.addEventListener('click',function(){setOpen(false)})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+  // 나타나는 효과
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px'});
+  els.forEach(function(e){io.observe(e)});
+  // 지금 보는 구역 메뉴 표시
+  var links={};document.querySelectorAll('.nav a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){for(var k in links)links[k].classList.toggle('on',k===e.target.id)}})},{rootMargin:'-45% 0px -50% 0px'});
+  ['about','platform','service','sites','history','contact'].forEach(function(id){var s=document.getElementById(id);if(s)so.observe(s)});
+})();
+</script>
+</body>
+</html>
