@@ -15,6 +15,8 @@ const maskTel = (v: unknown) => { const d = String(v ?? "").replace(/\D/g, ""); 
 const PK_SALT = (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "apthome").slice(-24);
 const pkey = (v: unknown) => { let h = 2166136261; const s2 = PK_SALT + String(v ?? "").replace(/\D/g, ""); for (let i = 0; i < s2.length; i++) { h ^= s2.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "").slice(0, 11);
+// 010-0000-0000처럼 임시로 넣은 번호는 진짜 번호로 보지 않아요
+const realTel = (v: unknown) => { const d = String(v ?? "").replace(/\D/g, ""); return d.length >= 10 && !/^01[0-9](\d)\1{6,7}$/.test(d); };
 const telFmt = (d: string) => d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d;
 const kstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16);
 
@@ -664,7 +666,7 @@ Deno.serve(async (req) => {
         const T = liveSt(x.status) && pr ? teachersOf(P, String(pr.apt_id || P.aptId || "")) : [];
         const t0 = T[0]?.data || {};
         return { app: x._id, progId: x.progId, prog: P.name || "프로그램", schedule: P.schedule || "", status: x.status, waitingOrder: x.waitingOrder ?? null, createdAt: x.createdAt, hidden: !!P.hidden,
-          teacher: liveSt(x.status) ? { name: clean(t0.name || P.instructor, 20), phone: T.length && t0.telOpen ? telFmt(digits(t0.phone)) : "", can: T.length > 0 } : null };
+          teacher: liveSt(x.status) ? { name: clean(t0.name || P.instructor, 20), phone: T.length && t0.telOpen && realTel(t0.phone) ? telFmt(digits(t0.phone)) : "", can: T.length > 0 } : null };
       }) });
   }
 
