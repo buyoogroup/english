@@ -25,3 +25,14 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .u8-th{flex-wrap:nowrap!important;flex-direction:column!important}
 .u8-th.adm{max-height:min(52vh,460px)!important;overflow-y:auto!important;overflow-x:hidden!important;padding:10px!important;background:#f5f8fb!important;border-radius:14px}
 .u8-th .u8-b{flex:none;max-width:86%!important}
+/* 새 신청 목록: 휴대폰에서 두 줄로 깔끔하게 */
+.lp-new-list.nl2{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lp-new-list.nl2 li button{display:block!important;width:100%;text-align:left;padding:10px 12px!important;border-radius:12px;background:#fff!important;border:1px solid #e3ebf3!important;font:inherit;cursor:pointer}
+.lp-new-list.nl2 .l1{display:flex;align-items:center;gap:8px}
+.lp-new-list.nl2 .l1 b{font-size:16px;white-space:nowrap}
+.lp-new-list.nl2 .l1 i{font-style:normal;padding:2px 8px;border-radius:999px;background:#e7f6ec;color:#15803d;font-size:12px;font-weight:800;white-space:nowrap}
+.lp-new-list.nl2 .l1 i.w{background:#fff3e0;color:#b54708}
+.lp-new-list.nl2 .l1 time{margin-left:auto;color:#667085;font-size:13px;white-space:nowrap}
+.lp-new-list.nl2 .l2{display:block;margin-top:3px;color:#475467;font-size:14px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-new-list.nl2 .nl-more button{text-align:center!important;color:#1677d2;font-weight:800;background:#f3f8fd!important}
+.lp-new-list.nl2 li[hidden]{display:none!important}
