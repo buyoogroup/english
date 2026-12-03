@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
       const nm = (v: unknown) => String(v || "").replace(/\s/g, "");
       const dh = (v: unknown) => String(v || "").replace(/\s|동|호/g, "").toLowerCase();
       const ph = dg(body.phone), name = nm(body.name), apt = String(body.aptId || ""), dong = dh(body.dong), ho = dh(body.ho);
-      if (ph.length < 10 || name.length < 2 || !apt) return json({ ok: "none" });
+      if (ph.length < 10 || /^010(0{8}|1{8}|1234\d{4})$/.test(ph) || name.length < 2 || !apt) return json({ ok: "none" });
       const inApt = (d: any) => d.aptId === apt || (d.memberships || []).some((m: any) => m.aptId === apt);
       const dongOf = (d: any) => d.aptId === apt ? [dh(d.dong), dh(d.ho)] : (() => { const m = (d.memberships || []).find((x: any) => x.aptId === apt) || {}; return [dh(m.dong), dh(m.ho)]; })();
       const hits = all.filter((u) => { const d = u.data || {}; if (["blocked", "rejected"].includes(d.status)) return false; if (dg(d.phone) !== ph || nm(d.name) !== name || !inApt(d)) return false; const [a, b2] = dongOf(d); return a === dong && b2 === ho; });
