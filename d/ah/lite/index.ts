@@ -46,9 +46,11 @@ function checkSurvey(raw: any): { ok: true; data: any } | { ok: false; error: st
   return { ok: true, data: out };
 }
 
-// 입주민이 직접 취소·변경할 수 있는 마감(프로그램에 따로 없으면 신청 마감). noSelf면 직접 못 해요
-function cutOf(p: any) { let v = String((p && (p.changeUntil || p.applyEnd)) || "").slice(0, 16); if (v.length === 10) v += "T23:59"; return v; }
-function selfOk(p: any) { if (!p || p.noSelf) return false; const c = cutOf(p); return !c || kstNow() <= c; }
+// 직접 취소·변경 기간: 관리자가 프로그램마다 '취소·변경 마감'을 넣었을 때만 열려요(비우면 닫힘, 문의로만). noSelf면 늘 닫힘
+function cutOf(p: any) { let v = String((p && p.changeUntil) || "").slice(0, 16); if (v.length === 10) v += "T23:59"; return v; }
+function selfOk(p: any) { if (!p || p.noSelf) return false; const c = cutOf(p); return !!c && kstNow() <= c; }
+// 마감을 넣었고 이미 지났으면 취소·변경 신청 자체를 받지 않아요
+function lateOf(p: any) { const c = cutOf(p); return !!c && kstNow() > c; }
 const md16 = (v: string) => v ? `${Number(v.slice(5, 7))}월 ${Number(v.slice(8, 10))}일${v.length > 10 ? " " + v.slice(11, 16) : ""}` : "";
 function stateOf(p: any) {
   const now = kstNow();
@@ -106,7 +108,7 @@ Deno.serve(async (req) => {
         tidOf[p.id] = ids;
       }
     }
-    const progs = vis.map((p: any) => ({ tids: tidOf[p.id] || [], chg: p.noSelf ? "no" : md16(cutOf(p)),
+    const progs = vis.map((p: any) => ({ tids: tidOf[p.id] || [], chg: selfOk(p) ? md16(cutOf(p)) : lateOf(p) ? "late|" + md16(cutOf(p)) : "no",
       id: p.id, name: p.name, group: p.group || "", opt: p.opt || "", instructor: p.instructor || "", info: p.instructorInfo || "", schedule: p.schedule || "",
       max: p.max || 0, current: p.current || 0, price: p.price || 0, image: p.image || "", images: p.images || [],
       applyStart: p.applyStart || "", applyEnd: p.applyEnd || "", type: p.type || "GX", needCode: !!p.code,
@@ -644,7 +646,20 @@ Deno.serve(async (req) => {
         const pids = [...new Set(liveA.map((x: any) => String(x.progId || "")))];
         const { data: pp } = await sb.from("records").select("data").eq("col", "liteProgs").in("id", pids);
         const PP = (pp || []).map((r: any) => r.data || {});
-        if (PP.length && PP.every((q: any) => !q.noSelf && !selfOk(q))) return json({ error: `신청하신 수업의 취소·변경 마감(${md16(cutOf(PP[0]))})이 지나서 취소·변경을 받을 수 없어요`, code: "late" }, 400);
+        if (PP.length && PP.every((q: any) => lateOf(q))) return json({ error: `신청하신 수업의 취소·변경 마감(${md16(cutOf(PP[0]))})이 지나서 취소·변경을 받을 수 없어요`, code: "late" }, 400);
+      }
+    }
+    // 버튼으로 고른 문의: 무엇을 원하는지(intent)와 어느 신청인지 같이 저장해서 관리자가 버튼으로 처리해요
+    const INT = ["cancel", "move", "when", "pay", "wait", "coach", "etc"];
+    const intent = INT.includes(String(b.intent || "")) ? String(b.intent) : "";
+    let aRef: any = null;
+    if (b.app) {
+      const { data: ar0 } = await sb.from("records").select("id,data").eq("col", "liteApps").eq("id", clean(b.app, 80)).maybeSingle();
+      const A0 = ar0?.data || {};
+      if (ar0 && digits(A0.phone) === digits(prof.phone)) {
+        const { data: fp0 } = await sb.from("records").select("data").eq("col", "liteProgs").eq("id", String(A0.progId || "")).maybeSingle();
+        if ((intent === "cancel" || intent === "move") && lateOf(fp0?.data)) return json({ error: `취소·변경 마감(${md16(cutOf(fp0?.data))})이 지나서 취소·변경 신청을 받을 수 없어요`, code: "late" }, 400);
+        aRef = { appId: ar0.id, progId: String(A0.progId || ""), progName: clean(fp0?.data?.name || "", 50), appStatus: String(A0.status || ""), waitingOrder: A0.waitingOrder ?? null };
       }
     }
     const since = new Date(Date.now() - 3600e3).toISOString();
@@ -653,7 +668,7 @@ Deno.serve(async (req) => {
     const snip = body.replace(/\s+/g, " ").slice(0, 28);
     const title = `${snip}${body.length > 28 ? "…" : ""}`;
     const id = "cp" + crypto.randomUUID().replace(/-/g, "").slice(0, 10), now = new Date().toISOString();
-    const rec = { id, kind: "community", category: cat, aptId: apt, userId: u.id, title, body, status: "접수", reply: "", createdAt: now, lastUserAt: now, from: "card" };
+    const rec = { id, kind: "community", category: cat, aptId: apt, userId: u.id, title, body, status: "접수", reply: "", createdAt: now, lastUserAt: now, from: "card", ...(intent ? { intent } : {}), ...(aRef || {}) };
     const { error } = await sb.from("records").insert({ col: "complaints", id, apt_id: apt, user_id: u.id, data: rec });
     if (error) return json({ error: "보내지 못했어요. 잠시 뒤 다시 보내 주세요" }, 500);
     await notifyOps(apt, `새 커뮤니티 문의: [${cat}] ${title}`);
@@ -668,7 +683,7 @@ Deno.serve(async (req) => {
     if (digits(A.phone) !== digits(prof.phone) || nk2(A.name) !== nk2(prof.name)) return json({ error: "본인 신청만 바꿀 수 있어요" }, 403);
     if (String(tp.apt_id) !== String(ar.apt_id)) return json({ error: "같은 단지 수업으로만 바꿀 수 있어요" }, 400);
     const { data: fp } = await sb.from("records").select("data").eq("col", "liteProgs").eq("id", String(A.progId || "")).maybeSingle();
-    if (fp && !fp.data?.noSelf && !selfOk(fp.data)) return json({ error: `취소·변경 마감(${md16(cutOf(fp.data))})이 지나서 요청할 수 없어요`, code: "late" }, 400);
+    if (fp && lateOf(fp.data)) return json({ error: `취소·변경 마감(${md16(cutOf(fp.data))})이 지나서 요청할 수 없어요`, code: "late" }, 400);
     const fromName = clean(fp?.data?.opt || fp?.data?.name, 40), toName = clean(tp.data?.opt || tp.data?.name, 40);
     const { data: old } = await sb.from("records").select("id,data").eq("col", "complaints").eq("data->move->>app", ar.id).neq("data->>status", "완료");
     if ((old || []).length) return json({ ok: true, already: true });
@@ -693,8 +708,8 @@ Deno.serve(async (req) => {
     if (!["applied", "confirmed", "paid", "waiting", ""].includes(String(A.status || ""))) return json({ error: "이미 취소된 신청이에요" }, 400);
     const { data: fp } = await sb.from("records").select("id,apt_id,data").eq("col", "liteProgs").eq("id", String(A.progId || "")).maybeSingle();
     const F = fp?.data || {};
-    if (F.noSelf) return json({ error: "이 수업은 직접 취소·변경할 수 없어요. 문의로 남겨 주세요", code: "noself" }, 400);
-    if (!selfOk(F)) return json({ error: `취소·변경 마감(${md16(cutOf(F))})이 지나서 바꿀 수 없어요`, code: "late" }, 400);
+    if (lateOf(F)) return json({ error: `취소·변경 마감(${md16(cutOf(F))})이 지나서 취소·변경 신청을 받을 수 없어요`, code: "late" }, 400);
+    if (!selfOk(F)) return json({ error: "지금은 직접 취소·변경 기간이 아니에요. 문의로 요청을 남겨 주세요", code: "noself" }, 400);
     const now = new Date().toISOString(), fromN = clean(F.opt || F.name, 40);
     if (b.op === "selfCancel") {
       const wasLive = ["applied", "confirmed", "paid"].includes(String(A.status || ""));
@@ -807,7 +822,7 @@ Deno.serve(async (req) => {
         const t0 = T[0]?.data || {};
         const grpN = String(P.group || "").trim();
         const sibs = liveSt(x.status) && grpN ? (sibAll || []).filter((q: any) => q.id !== x.progId && String(q.data?.group || "").trim() === grpN && !q.data?.hidden && String(q.apt_id) === String(pr?.apt_id)).map((q: any) => ({ id: q.id, opt: clean(q.data.opt || q.data.name, 40), schedule: clean(q.data.schedule, 60), state: stateOf(q.data), max: Number(q.data.max) || 0, current: Number(q.data.current) || 0 })) : [];
-        const chg = liveSt(x.status) && pr ? { ok: selfOk(P), until: cutOf(P), untilTxt: md16(cutOf(P)), no: !!P.noSelf, sibs } : null;
+        const chg = liveSt(x.status) && pr ? { ok: selfOk(P), until: cutOf(P), untilTxt: md16(cutOf(P)), no: !selfOk(P) && !lateOf(P), late: lateOf(P), sibs } : null;
         return { chg, app: x._id, progId: x.progId, prog: P.name || "프로그램", opt: clean(P.opt, 40), group: grpN, schedule: P.schedule || "", status: x.status, waitingOrder: x.waitingOrder ?? null, createdAt: x.createdAt, hidden: !!P.hidden,
           teacher: liveSt(x.status) ? { name: clean(t0.name || P.instructor, 20), phone: T.length && t0.telOpen && realTel(t0.phone) ? telFmt(digits(t0.phone)) : "", can: T.length > 0 } : null };
       }) });

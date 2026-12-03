@@ -233,6 +233,33 @@ button.u8-more{display:inline-flex;margin-top:10px;padding:8px 14px;border-radiu
   }
 
   const QUICK = [['확인, 처리할게요', '네, 확인했어요. 바로 처리해 드릴게요.'], ['시간 변경 완료', '네, 시간 변경해 드렸어요.'], ['취소 완료', '네, 취소 처리해 드렸어요.'], ['강사님께 전달', '담당 강사님께 전달했어요. 곧 연락드릴게요.'], ['확인 후 안내', '확인 후 다시 안내해 드릴게요.'], ['마감 후라 어려워요', '죄송하지만 신청이 마감된 뒤라 반 변경·취소가 어려워요. 양해 부탁드려요.']];
+  // 문의 종류(입주민이 누른 버튼)에 맞춘 빠른 답장. 누르면 문장이 들어가고, 보내기만 누르면 돼요
+  const INTENT_OF = (c) => c.intent || (/반 변경|취소/.test(String(c.category || '')) ? (/바꾸|변경|옮/.test(String(c.body || '')) ? 'move' : 'cancel') : /입금|이용권/.test(String(c.category || '')) ? 'pay' : /수업|예약/.test(String(c.category || '')) ? 'when' : /강사/.test(String(c.category || '')) ? 'coach' : '');
+  function quickOf(c) {
+    const pn = c.progName ? `${c.progName} ` : '';
+    const a = c.appId ? find('liteApps', c.appId) : null, wo = a && a.status === 'waiting' && a.waitingOrder;
+    const late = '죄송하지만 취소·변경 기간이 지나서 요청을 받을 수 없어요. 양해 부탁드려요.';
+    const M = {
+      cancel: [['취소 처리했어요', `네, ${pn}신청을 취소해 드렸어요. 다시 신청하시면 맨 뒤 순서로 접수돼요.`], ['기간이 지나 어려워요', late], ['확인 후 안내', '확인 후 다시 안내해 드릴게요.']],
+      move: [['반 옮겨 드렸어요', '네, 반을 옮겨 드렸어요. 바꾼 반에서는 순서가 맨 뒤예요.'], ['자리가 없어 대기예요', '바꾸시려는 반은 정원이 차서 지금은 대기로만 옮길 수 있어요. 대기로 옮겨 드릴까요?'], ['기간이 지나 어려워요', late]],
+      when: [['일정 안내', `${pn}수업은 프로그램 안내에 적힌 일정대로 진행돼요. 바뀌면 바로 알림으로 알려 드릴게요.`], ['장소 안내', '수업은 단지 커뮤니티센터에서 진행돼요. 시작 5분 전까지 와 주세요.'], ['준비물 안내', '편한 운동복과 실내 운동화, 물만 챙겨 오시면 돼요.']],
+      pay: [['입금 확인했어요', '네, 입금 확인했어요. 신청이 확정됐어요.'], ['아직 입금 전이에요', '아직 입금이 확인되지 않았어요. 입금하셨다면 입금자 이름을 알려 주세요.'], ['계좌 안내', '수강료 입금 계좌는 신청 화면의 입금 안내에 있어요. 입금자 이름은 신청한 분 이름으로 해 주세요.']],
+      wait: [['순서 안내', wo ? `지금 대기 ${wo}번이에요. 자리가 나면 순서대로 바로 연락드릴게요.` : '지금 순서는 신청 화면의 내 신청 내역에서 바로 볼 수 있어요.'], ['자리 나면 연락', '자리가 나면 대기 순서대로 바로 연락드릴게요.']],
+      coach: [['강사님께 전달', '담당 강사님께 전달했어요. 곧 답을 드릴게요.'], ['처음이어도 괜찮아요', '처음 오셔도 괜찮아요. 강사님이 수준에 맞춰 천천히 알려 드려요.']]
+    };
+    const k = INTENT_OF(c), base = [['확인, 처리할게요', '네, 확인했어요. 바로 처리해 드릴게요.'], ['확인 후 안내', '확인 후 다시 안내해 드릴게요.']];
+    const list = (M[k] || QUICK.slice(0, 4)).concat(M[k] ? base.filter((b) => !(M[k] || []).some((x) => x[0] === b[0])) : []);
+    return list;
+  }
+  // 취소 요청이면 버튼 하나로 취소까지
+  function cancelBox(c) {
+    if (INTENT_OF(c) !== 'cancel' || !c.appId) return '';
+    const a = find('liteApps', c.appId); if (!a) return '';
+    const p = find('liteProgs', a.progId) || {};
+    if (/cancel/.test(String(a.status || ''))) return `<div class="u8-mv ok"><b>✓ ${E(p.name || c.progName || '')} 신청이 취소돼 있어요</b><small>아래에서 답장을 보내면 입주민에게 알림이 가요</small></div>`;
+    return `<div class="u8-mv"><b>취소 요청</b><p>${E(p.name || c.progName || '수업')}${p.opt ? ' · ' + E(p.opt) : ''} <small>(${a.status === 'waiting' ? '대기 ' + (a.waitingOrder || '') + '번' : '신청'})</small></p>
+      <button type="button" class="btn primary block" data-act="u8DoCancel" data-c="${E(c.id)}">이 신청 취소 처리하기</button></div>`;
+  }
   // 이 분이 이 단지에서 신청한 수업 (반 옮기기·확인을 답장 창에서 바로)
   function appsBox(c, u) {
     const ph = dg(u && u.phone); if (!ph) return '';
@@ -282,10 +309,10 @@ button.u8-more{display:inline-flex;margin-top:10px;padding:8px 14px;border-radiu
     const html = `<div class="u8-wrap">${toLine(c)}<div class="u8-q"><div class="u8-who"><b>${E(u.name || '입주민')}${c.kind === 'trainer' ? ' 강사' : ''}</b>${boss && tel.length >= 10 ? `<a class="u8-tel" href="tel:${tel}">📞 전화</a>` : ''}<small>${[a.name, dong ? dong + '동 ' + (ho || '') + '호' : '', when(c.createdAt)].filter(Boolean).map(E).join(' · ')}</small></div>
       ${late ? `<span class="u8-late">신청 마감 후 요청 · ${E(late.end)} 마감</span>` : ''}
       ${c.category ? `<span class="u8-cat">${E(c.category)}</span>` : ''}<h3>${E(c.title)}</h3>${c.body ? `<p>${E(c.body)}</p>` : ''}</div>
-      ${c.move ? moveBox(c) : c.kind === 'trainer' ? offBox(c) : appsBox(c, u)}
+      ${c.move ? moveBox(c) : c.kind === 'trainer' ? offBox(c) : cancelBox(c) || appsBox(c, u)}
       ${t.length ? `<div class="u8-th adm">${t.map((m) => `<div class="u8-b ${clsOf(m, true)}"><small>${E(whoOf(c, m, u.name))} · ${E(when(m.at))}</small><p>${E(m.text)}</p></div>`).join('')}</div>` : ''}
       <form id="u8F" data-form="u8Reply"><input type="hidden" name="id" value="${E(c.id)}">
-        <div class="u8-quick">${QUICK.map(([l, q]) => `<button type="button" data-act="u8Q" data-t="${E(q)}">${E(l)}</button>`).join('')}</div>
+        <div class="u8-quick">${quickOf(c).map(([l, q]) => `<button type="button" data-act="u8Q" data-t="${E(q)}">${E(l)}</button>`).join('')}</div>
         <textarea name="reply" placeholder="${t.length ? '이어서 보낼 말을 적어 주세요' : '답장을 적어 주세요. 위 버튼을 누르면 문장이 들어가요'}" required></textarea>
         <label class="u8-done"><input type="checkbox" name="done" ${c.status === '처리중' ? '' : 'checked'}> 처리 끝(완료)으로 표시</label>
       </form></div>`;
@@ -310,6 +337,22 @@ button.u8-more{display:inline-flex;margin-top:10px;padding:8px 14px;border-radiu
     u8Q(el) {
       const ta = document.querySelector('#u8F textarea'); if (!ta) return;
       const v = ta.value.trim(); ta.value = v ? v + ' ' + el.dataset.t : el.dataset.t; ta.focus();
+    },
+    u8DoCancel(el) {
+      const c = find('complaints', el.dataset.c); if (!c) return;
+      const a = find('liteApps', c.appId); if (!a) return;
+      const p = find('liteProgs', a.progId) || {};
+      const go = () => {
+        const was = a.status; a.status = 'cancelled'; a.cancelledAt = new Date().toISOString(); a.cancelledBy = 'admin'; a.cancelReq = c.id; a.waitingOrder = null; a.updatedAt = a.cancelledAt;
+        if (was === 'applied' && p.current) p.current = Math.max(0, p.current - 1);
+        try { save(); } catch (e) {}
+        const keep = (document.querySelector('#u8F textarea') || {}).value || '';
+        openReply(c);
+        const t2 = document.querySelector('#u8F textarea'); if (t2) t2.value = keep.trim() || `네, ${p.name || '수업'} 신청을 취소해 드렸어요. 다시 신청하시면 맨 뒤 순서로 접수돼요.`;
+        const waiters = L('liteApps').filter((x) => x.progId === a.progId && x.status === 'waiting');
+        toast(was !== 'waiting' && waiters.length ? `취소했어요. 대기자가 ${waiters.length}명 있어요. 신청자 화면에서 대기 올리기를 눌러 주세요` : '취소했어요');
+      };
+      if (window.confirmBox) confirmBox(`${a.name}님의 ${p.name || '수업'} 신청을 취소할까요?`, go); else if (confirm('이 신청을 취소할까요?')) go();
     },
     async u8DoMove(el) {
       const c = find('complaints', el.dataset.c); if (!c || !c.move) return;
@@ -435,4 +478,40 @@ button.u8-more{display:inline-flex;margin-top:10px;padding:8px 14px;border-radiu
       else if (nw === 'cancelled') notify(u.id, `신청이 취소됐어요: ${p.name || ''}. 궁금한 점은 문의로 알려 주세요`, 'ask');
       else return; save(); } catch (e) {} }; g._u8 = true; App.CHANGE.lAppSt = g; } };
   hook(); hook2(); setInterval(() => { hook(); hook2(); }, 1500);
+
+  // 앱 안 문의·민원 쓰기: 분류는 버튼으로, 자주 쓰는 문장은 눌러서 바로 채우기
+  const SENT = [
+    [/취소|변경/, ['수업 신청을 취소하고 싶어요', '다른 반으로 바꾸고 싶어요', '대기 순서가 궁금해요']],
+    [/입금|이용권|결제|주문/, ['입금했는데 확인해 주세요', '입금 계좌를 알려 주세요', '환불이 되나요?']],
+    [/수업|예약|프로그램|신청/, ['첫 수업이 언제인가요?', '수업 장소가 어디인가요?', '준비물이 있나요?']],
+    [/강사/, ['처음인데 따라갈 수 있을까요?', '운동복·준비물이 궁금해요']],
+    [/앱|사용|오류|운영|IT/, ['알림이 안 와요', '로그인이 안 돼요', '화면이 안 열려요']],
+    [/소음|주차|시설|청소|민원|관리|보수|안전/, ['소음이 심해요', '주차 문제가 있어요', '고장 난 시설이 있어요', '청소가 필요해요']]];
+  const sentOf = (cat) => { const m = SENT.find(([r]) => r.test(String(cat || ''))); return m ? m[1] : ['확인 부탁드려요']; };
+  function cpEnhance() {
+    const f = document.getElementById('cpForm'); if (!f || f.dataset.u8) return; f.dataset.u8 = '1';
+    const sel = f.querySelector('select[name=category]'), ti = f.querySelector('input[name=title]'), bd = f.querySelector('textarea[name=body]');
+    if (!sel || !ti || !bd) return;
+    const opts = [...sel.options].map((o) => o.value);
+    const box = document.createElement('div'); box.className = 'u8-cp';
+    const draw = () => {
+      box.innerHTML = `<b>무엇에 대한 문의인가요?</b><div class="u8-cc">${opts.map((o) => `<button type="button" data-v="${E(o)}" class="${o === sel.value ? 'on' : ''}">${E(o)}</button>`).join('')}</div>
+        <b>자주 쓰는 문장 <small>누르면 바로 채워져요</small></b><div class="u8-cs">${sentOf(sel.value).map((t) => `<button type="button" data-t="${E(t)}">${E(t)}</button>`).join('')}</div>`;
+    };
+    draw(); sel.closest('label').style.display = 'none'; sel.closest('label').before(box);
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.v) { sel.value = b.dataset.v; draw(); return; }
+      if (b.dataset.t) { ti.value = b.dataset.t; if (!bd.value.trim()) bd.value = b.dataset.t; [...box.querySelectorAll('.u8-cs button')].forEach((x) => x.classList.toggle('on', x === b)); bd.focus(); }
+    });
+    bd.placeholder = '문장을 눌렀으면 그대로 보내도 돼요. 더 할 말이 있으면 적어 주세요';
+  }
+  const wrapAsk = (n) => { const _na = App.ACT && App.ACT.newAsk; if (_na && !_na.u8) { const w = function () { const r = _na.apply(this, arguments); setTimeout(cpEnhance, 250); setTimeout(cpEnhance, 600); return r; }; w.u8 = 1; App.ACT.newAsk = w; } else if (!_na && n < 20) setTimeout(() => wrapAsk(n + 1), 300); };
+  wrapAsk(0);
+  const cps = document.createElement('style');
+  cps.textContent = `.u8-cp b{display:block;margin:6px 0 6px;font-size:15px}.u8-cp b small{color:#667085;font-weight:600;font-size:12.5px;margin-left:4px}
+.u8-cc,.u8-cs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.u8-cc button,.u8-cs button{padding:9px 13px;border-radius:999px;border:1.5px solid #cfe0f1;background:#fff;font:inherit;font-size:14.5px;font-weight:700;color:#344054;cursor:pointer}
+.u8-cc button.on{background:#1677d2;border-color:#1677d2;color:#fff}.u8-cs button.on{background:#eaf3fd;border-color:#1677d2;color:#0b5cad}`;
+  document.head.appendChild(cps);
 })();

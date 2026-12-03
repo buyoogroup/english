@@ -208,6 +208,13 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
 #lkRes .lkc button{padding:7px 12px;border-radius:999px;border:0;background:#1677d2;color:#fff;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 #lkRes .lkc button.red{background:#fff;color:#dc2626;border:1.5px solid #fca5a5}#lkRes .lkc .asl{background:none;color:#1677d2;padding:0;text-decoration:underline}
 #lkRes span small{color:var(--faint);font-weight:600;margin-left:4px}
+.aq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.aq button{display:flex;align-items:center;gap:8px;min-height:58px;padding:10px 12px;border-radius:14px;border:1.5px solid #d6e4f2;background:#fff;font:inherit;font-size:16px;font-weight:800;color:#1f2937;text-align:left;cursor:pointer}
+.aq button i{font-style:normal;font-size:22px}.aq button:last-child:nth-child(odd){grid-column:1/-1}
+.aql{display:flex;flex-direction:column;gap:6px;margin:10px 0}.aql>div,.aql>button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 14px;border-radius:12px;background:#f1f6fc;border:1.5px solid transparent;font:inherit;font-size:15.5px;text-align:left}
+.aql.pick>button{cursor:pointer;border-color:#d6e4f2;background:#fff}.aql small{color:var(--faint);font-weight:600}
+.aqs{display:flex;flex-direction:column;gap:6px;margin:8px 0}.aqs label{display:block;margin:0}.aqs input{position:absolute;opacity:0}
+.aqs span{display:block;padding:12px 14px;border-radius:12px;border:1.5px solid #d6e4f2;background:#fff;font-size:15.5px;font-weight:700;cursor:pointer}.aqs input:checked+span{border-color:#1677d2;background:#eaf3fd;color:#0b5cad}
 </style>
 </head>
 <body>
@@ -320,7 +327,7 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
         <div class="txt">${esc(long && !noticeOpen ? a.notice.slice(0, 260) + '…' : a.notice)}</div>
         ${long ? `<button class="more" data-a="notice">${noticeOpen ? '접기' : '더 보기'}</button>` : ''}
         ${a.noticeImages.length ? `<div class="imgs">${a.noticeImages.map((u) => `<img src="${esc(u)}" alt="안내 이미지" loading="lazy">`).join('')}</div>` : ''}
-        <div class="txt" style="margin-top:8px">· 변경·취소나 궁금한 점은 <button type="button" class="asl" data-a="ask">💬 여기를 눌러 문의</button>해 주세요.</div></section>` : `<section class="card notice def"><h2>📌 신청 안내</h2><div class="txt">· 신청한 수업은 <b>수업마다 정해진 마감 전까지</b> 아래 <b>내 신청 내역 보기</b>에서 직접 취소·반 변경할 수 있어요. 마감 뒤에는 취소·변경 신청이 안 돼요.<br>· 반을 바꾸면 접수 순서가 맨 뒤로 가고, 자리가 찼으면 대기 번호를 받아요.<br>· 궁금한 점은 <button type="button" class="asl" data-a="ask">💬 여기를 눌러 문의</button>해 주세요.<br>· 문의 전화: 커뮤니티 운영사 <a href="tel:01094650199">010-9465-0199</a> (평일 오전 10시~오후 5시)</div></section>`}
+        <div class="txt" style="margin-top:8px">· 변경·취소나 궁금한 점은 <button type="button" class="asl" data-a="ask">💬 여기를 눌러 문의</button>해 주세요.</div></section>` : `<section class="card notice def"><h2>📌 신청 안내</h2><div class="txt">· 취소·반 변경은 <b>수업마다 정해진 짧은 기간에만</b> 신청할 수 있어요. 기간이 열린 수업은 아래 <b>내 신청 내역 보기</b>에서 바로 신청해요. 기간이 지나면 취소·변경 신청 자체가 안 돼요.<br>· 반 변경은 <b>자리를 보장하지 않아요</b>. 바꾼 반에서 순서가 맨 뒤가 되고, 자리가 찼으면 대기 번호를 받아요.<br>· 궁금한 점은 <button type="button" class="asl" data-a="ask">💬 여기를 눌러 문의</button>해 주세요.<br>· 문의 전화: 커뮤니티 운영사 <a href="tel:01094650199">010-9465-0199</a> (평일 오전 10시~오후 5시)</div></section>`}
       <div class="bar"><h3>지금 신청할 수 있어요 <small class="cntb">${nowL.length}</small></h3></div>
       ${cats.length > 1 ? `<div class="chipset catset">${[['all', '모든 대상']].concat(cats.map((c) => [c, CATS[c]])).map(([k, t]) => `<button class="chip ${cat === k ? 'on' : ''}" data-a="cat" data-k="${k}">${t} <small>${groupsOf(k === 'all' ? all : all.filter((p) => catOf(p) === k)).length}</small></button>`).join('')}</div>` : ''}
       <div class="list">${nowL.map(gcard).join('') || `<div class="empty">지금 신청 받는 프로그램이 없어요.<br>${soonL.length ? '아래 곧 열리는 프로그램을 확인해 주세요.' : '새 프로그램이 열리면 이 화면에 올라와요.'}</div>`}</div>
@@ -422,8 +429,12 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
     d.hidden = false; d.querySelector('.trp').scrollTop = 0;
   }
   // 취소·변경 안내: 신청할 때와 내 신청에서 같은 말로
-  const chgNote = (p) => p.chg === 'no' ? '<p class="nochg">⚠️ <b>신청 후에는 직접 취소·반 변경이 안 되는 수업이에요.</b> 꼭 필요하면 문의로 남겨 주세요. 날짜·시간과 반을 한 번 더 확인해 주세요.</p>'
-    : `<p class="nochg">📅 ${p.chg ? `<b>${esc(p.chg)}까지</b>는` : '신청 마감 전까지는'} <b>내 신청 내역</b>에서 직접 취소·반 변경할 수 있어요. 그 뒤에는 취소·변경 신청이 안 돼요.<br>🔁 반을 바꾸면 접수 순서가 <b>맨 뒤로</b> 가고, 그 반 자리가 찼으면 <b>대기 번호</b>를 받아요.</p>`;
+  const chgNote = (p) => {
+    const c = String(p.chg || 'no');
+    if (c === 'no') return '<p class="nochg">⚠️ <b>신청 후 직접 취소·반 변경은 안 되는 수업이에요.</b> 꼭 필요하면 문의로 요청할 수 있지만 처리를 보장하지 않아요. 날짜·시간과 반을 한 번 더 확인해 주세요.</p>';
+    if (c.startsWith('late|')) return `<p class="nochg">⛔ <b>취소·변경 마감(${esc(c.slice(5))})이 지났어요.</b> 신청한 뒤에는 취소·반 변경 신청을 받을 수 없어요.</p>`;
+    return `<p class="nochg">📅 <b>${esc(c)}까지만</b> 내 신청 내역에서 취소·반 변경을 신청할 수 있어요. 그 뒤에는 신청 자체가 안 돼요.<br>🔁 반 변경은 자리를 보장하지 않아요. 바꾼 반에서 순서가 <b>맨 뒤</b>가 되고, 자리가 찼으면 <b>대기 번호</b>를 받아요.</p>`;
+  };
   const secT = (n, t) => `<h4 class="sec-t"><i>${n}</i>${t}</h4>`;
   function apply(id, fromPick) {
     const p = data.programs.find((x) => x.id === id); if (!p) return;
@@ -486,21 +497,64 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
     }
     const adm = isAdm();
     if (!adm && !ready()) { openSheet(`<div class="gate"><div class="ic">💬</div><h3>내 정보를 먼저 등록해 주세요</h3><p class="sub">${esc((ME.missing || []).join(', ') || '이 단지 가입')}을(를) 마치면 바로 문의할 수 있어요.<br>급하면 커뮤니티 운영사 <a href="tel:01094650199">010-9465-0199</a>로 전화 주세요.</p><button class="btn pri" data-a="close">확인</button></div>`); return; }
-    const C = ['반 변경·취소', '프로그램 신청', '수업·예약', '이용권·입금', '강사', '기타'];
-    openSheet(`<h3 style="margin:0 0 4px">💬 문의하기</h3><p class="sub">커뮤니티 운영사가 보고 답해 드려요. 답이 오면 알림으로 알려 드려요.</p>
-      <form id="qf" class="askf"><div class="cats">${C.map((c, i) => `<label><input type="radio" name="cat" value="${esc(c)}" ${i ? '' : 'checked'}><span>${esc(c)}</span></label>`).join('')}</div>
-        <textarea name="body" required maxlength="1500" placeholder="예: 화목 오전 10시 반으로 바꾸고 싶어요"></textarea>
-        <div class="err" id="qErr"></div><div class="btns"><button type="button" class="btn ghost" data-a="close">닫기</button><button class="btn pri" type="submit" id="qBtn">보내기</button></div></form>`);
-    setTimeout(() => { const t = document.querySelector('#qf textarea'); if (t) t.focus(); }, 250);
+    askHome();
+  }
+  // 문의는 버튼으로: 무엇이 궁금한지 고르면 바로 답을 보여 주거나, 문장을 골라 보내기만 하면 돼요
+  const AQ = [
+    ['cancel', '❌', '신청 취소', '반 변경·취소'], ['move', '🔁', '반 바꾸기', '반 변경·취소'], ['wait', '🔢', '내 순서·대기', '프로그램 신청'],
+    ['when', '🕘', '시간·장소·준비물', '수업·예약'], ['pay', '💳', '수강료·입금', '이용권·입금'], ['coach', '🧑‍🏫', '강사님께 질문', '강사'], ['etc', '✏️', '그 밖의 문의', '기타']];
+  const AS = {
+    when: ['첫 수업이 언제인가요?', '수업 장소가 어디인가요?', '준비물이 있나요?', '수업 시간이 바뀌었나요?'],
+    pay: ['입금했는데 확인해 주세요', '입금 계좌를 알려 주세요', '수강료가 얼마인가요?', '환불이 되나요?'],
+    wait: ['대기 순서가 언제쯤 올까요?', '자리가 나면 연락 주세요'],
+    coach: ['처음인데 따라갈 수 있을까요?', '운동복·준비물이 궁금해요', '몸이 불편한 곳이 있어요'],
+    etc: [] };
+  function askHome() {
+    openSheet(`<h3 style="margin:0 0 4px">💬 무엇을 도와드릴까요?</h3><p class="sub">버튼을 눌러 고르면 돼요. 답이 오면 알림으로 알려 드려요.</p>
+      <div class="aq">${AQ.map(([k, ic, t]) => `<button type="button" data-a="aq" data-k="${k}"><i>${ic}</i>${esc(t)}</button>`).join('')}</div>
+      <div class="btns"><button type="button" class="btn ghost" data-a="close">닫기</button></div>`);
+  }
+  async function myList() { if (window.__LK) return window.__LK; try { const r = await fetch(FN, { method: 'POST', headers: hdr(), body: JSON.stringify({ op: 'lookup', apt }) }); const j = await r.json(); if (r.ok) window.__LK = j.list; } catch (e) {} return window.__LK || []; }
+  async function aq(k) {
+    if (k === 'cancel' || k === 'move' || k === 'wait') {
+      openSheet('<p class="sub" style="text-align:center;padding:30px 0">내 신청을 불러오는 중…</p>');
+      const L = (await myList()).filter((x) => ['applied', 'waiting', 'confirmed', 'paid', ''].includes(String(x.status || '')));
+      const st = (x) => x.status === 'waiting' ? `대기 ${x.waitingOrder || ''}번` : '신청 완료';
+      if (!L.length) return openSheet(`<h3>신청한 수업이 없어요</h3><p class="sub">지금 신청돼 있는 수업이 없어요.</p><div class="btns"><button type="button" class="btn ghost" data-a="ask">처음으로</button><button type="button" class="btn pri" data-a="close">확인</button></div>`);
+      if (k === 'wait') return openSheet(`<h3>🔢 내 순서</h3><div class="aql">${L.map((x) => `<div><span>${esc(x.prog)}${x.opt && x.group ? ` <small>${esc(x.opt)}</small>` : ''}</span><b>${st(x)}</b></div>`).join('')}</div>
+        <p class="sub">대기는 앞 사람이 빠지면 순서대로 올라가요. 올라가면 알림으로 알려 드려요.</p><div class="btns"><button type="button" class="btn ghost" data-a="aqSend" data-k="wait">그래도 문의하기</button><button type="button" class="btn pri" data-a="close">확인</button></div>`);
+      return openSheet(`<h3>${k === 'cancel' ? '❌ 어떤 수업을 취소할까요?' : '🔁 어떤 수업의 반을 바꿀까요?'}</h3><div class="aql pick">${L.map((x) => `<button type="button" data-a="aqApp" data-k="${k}" data-app="${esc(x.app)}"><span>${esc(x.prog)}${x.opt && x.group ? ` <small>${esc(x.opt)}</small>` : ''}</span><b>${st(x)}</b></button>`).join('')}</div>
+        <div class="btns"><button type="button" class="btn ghost" data-a="ask">처음으로</button></div>`);
+    }
+    aqSend(k);
+  }
+  // 고른 신청: 기간이 열려 있으면 바로 신청, 지났으면 안내, 기간이 없으면 요청으로
+  function aqApp(k, id) {
+    const x = lkOf(id); if (!x) return;
+    const c = x.chg || {};
+    if (c.ok) return k === 'cancel' ? selfCancel(id) : (c.sibs || []).length ? selfMove(id) : openSheet(`<h3>바꿀 수 있는 다른 반이 없어요</h3><p class="sub">${esc(x.prog)}에는 다른 반이 없어요.</p><div class="btns"><button type="button" class="btn ghost" data-a="ask">처음으로</button><button type="button" class="btn pri" data-a="close">확인</button></div>`);
+    if (c.late) return openSheet(`<h3>⛔ 취소·변경 기간이 지났어요</h3><p class="sub">${esc(x.prog)}은(는) ${esc(c.untilTxt)}까지만 취소·변경 신청을 받았어요. 지금은 신청할 수 없어요.</p><div class="btns"><button type="button" class="btn ghost" data-a="ask">처음으로</button><button type="button" class="btn pri" data-a="close">확인</button></div>`);
+    aqSend(k, x);
+  }
+  // 보낼 문장 고르기 (그대로 보내도 되고 한 줄 덧붙여도 돼요)
+  function aqSend(k, x) {
+    const q = AQ.find((a) => a[0] === k) || AQ[6];
+    const base = x ? (k === 'cancel' ? [`${x.prog}${x.opt && x.group ? ' ' + x.opt : ''} 신청을 취소하고 싶어요`] : [`${x.prog} 다른 반으로 바꾸고 싶어요`]) : (AS[k] || []);
+    const req = !!x;
+    openSheet(`<h3>${q[1]} ${esc(q[2])}</h3>${req ? `<p class="nochg">📮 직접 취소·변경 기간이 아니라 <b>요청</b>으로 보내요. 운영사가 확인해 답해 드리지만 처리를 보장하지 않아요.${k === 'move' ? ' 반이 바뀌어도 순서는 맨 뒤예요.' : ''}</p>` : '<p class="sub">아래 문장을 누르고 보내기만 누르면 돼요.</p>'}
+      <form id="qf" class="askf">${base.length ? `<div class="aqs">${base.map((t, i) => `<label><input type="radio" name="pick" value="${esc(t)}" ${i ? '' : 'checked'}><span>${esc(t)}</span></label>`).join('')}</div>` : ''}
+        <textarea name="body" maxlength="1500" placeholder="${base.length ? '더 하고 싶은 말이 있으면 적어 주세요 (안 적어도 돼요)' : '궁금한 점을 적어 주세요'}"></textarea>
+        <div class="err" id="qErr"></div><div class="btns"><button type="button" class="btn ghost" data-a="ask">처음으로</button><button class="btn pri" type="submit" id="qBtn">${req ? '요청 보내기' : '보내기'}</button></div></form>`);
     $('#qf').onsubmit = async (e) => {
-      e.preventDefault(); const f = e.target, b = $('#qBtn'), body = f.body.value.trim(); $('#qErr').textContent = '';
-      if (body.length < 2) { $('#qErr').textContent = '문의할 내용을 적어 주세요'; return; }
-      if (adm) { $('#qErr').textContent = '검수 모드라 보내지 않았어요. 입주민 화면에서는 이대로 운영사에 문의가 가요.'; return; }
+      e.preventDefault(); const f = e.target, b = $('#qBtn'), pk = f.pick ? (f.querySelector('input[name=pick]:checked') || {}).value || '' : '', more = f.body.value.trim();
+      const body = [pk, more].filter(Boolean).join('\n'); $('#qErr').textContent = '';
+      if (body.length < 2) { $('#qErr').textContent = '문장을 고르거나 내용을 적어 주세요'; return; }
+      if (isAdm()) { $('#qErr').textContent = '검수 모드라 보내지 않았어요. 입주민 화면에서는 이대로 운영사에 문의가 가요.'; return; }
       b.disabled = true; b.textContent = '보내는 중…';
       try {
-        const r = await fetch(FN, { method: 'POST', headers: hdr(), body: JSON.stringify({ op: 'ask', apt, category: f.cat.value, body }) });
+        const r = await fetch(FN, { method: 'POST', headers: hdr(), body: JSON.stringify({ op: 'ask', apt, category: q[3], body, intent: k, app: x ? x.app : '' }) });
         const j = await r.json(); if (!r.ok) throw new Error(j.error || '보내지 못했어요');
-        openSheet(`<div class="ok"><div class="ic">📨</div><h3>문의를 보냈어요</h3><p class="sub">운영사가 확인하고 답해 드려요.<br>답이 오면 알림으로 알려 드리고, 아파트홈 앱의 <b>문의</b>에서 대화를 이어갈 수 있어요.</p></div><div class="btns"><button class="btn ghost" data-a="app" data-h="ask">앱에서 보기</button><button class="btn pri" data-a="close">확인</button></div>`);
+        openSheet(`<div class="ok"><div class="ic">📨</div><h3>${req ? '요청을 보냈어요' : '문의를 보냈어요'}</h3><p class="sub">운영사가 확인하고 답해 드려요.${req ? '<br>요청이라 처리를 보장하지는 않아요.' : ''}<br>답이 오면 알림으로 알려 드리고, 아파트홈 앱의 <b>문의</b>에서 대화를 이어갈 수 있어요.</p></div><div class="btns"><button class="btn ghost" data-a="app" data-h="ask">앱에서 보기</button><button class="btn pri" data-a="close">확인</button></div>`);
       } catch (err) { $('#qErr').textContent = err.message; b.disabled = false; b.textContent = '다시 보내기'; }
     };
   }
@@ -528,8 +582,8 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
   const relook = () => { const f = $('#lk'); if (f) f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); };
   function selfCancel(id) {
     const x = lkOf(id); if (!x) return;
-    openSheet(`<h3>신청을 취소할까요?</h3><div class="sel-box"><div><b>${esc(x.prog)}</b><small>${esc([x.opt, x.schedule].filter(Boolean).join(' · '))}</small></div></div>
-      <p class="sub">취소하면 되돌릴 수 없어요. 다시 신청하면 <b>맨 뒤 순서</b>로 접수돼요.</p><div class="err" id="scErr"></div>
+    openSheet(`<h3>취소를 신청할까요?</h3><div class="sel-box"><div><b>${esc(x.prog)}</b><small>${esc([x.opt, x.schedule].filter(Boolean).join(' · '))}</small></div></div>
+      <p class="sub">취소하면 바로 자리가 빠지고 되돌릴 수 없어요. 다시 신청하면 <b>맨 뒤 순서</b>로 접수되고, 자리는 보장되지 않아요.</p><div class="err" id="scErr"></div>
       <div class="btns"><button type="button" class="btn ghost" data-a="close">그대로 둘게요</button><button type="button" class="btn pri" id="scGo" style="background:var(--red)">네, 취소할게요</button></div>`);
     $('#scGo').onclick = async () => { const b = $('#scGo'); b.disabled = true; b.textContent = '취소하는 중…';
       const { r, j } = await post('selfCancel', { app: id }); if (!r.ok) { b.disabled = false; b.textContent = '네, 취소할게요'; $('#scErr').textContent = j.error || '취소하지 못했어요'; return; }
@@ -538,8 +592,8 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
   function selfMove(id) {
     const x = lkOf(id); if (!x || !x.chg) return;
     const sb = x.chg.sibs || [];
-    openSheet(`<h3>어느 반으로 바꿀까요?</h3><p class="sub">지금: <b>${esc(x.opt || x.prog)}</b>${x.schedule ? ' · ' + esc(x.schedule) : ''}</p>
-      <p class="nochg">🔁 반을 바꾸면 접수 순서가 <b>맨 뒤로</b> 가요. 고른 반 자리가 찼으면 <b>대기 번호</b>를 받아요.</p>
+    openSheet(`<h3>어느 반으로 변경 신청할까요?</h3><p class="sub">지금: <b>${esc(x.opt || x.prog)}</b>${x.schedule ? ' · ' + esc(x.schedule) : ''}</p>
+      <p class="nochg">🔁 반 변경은 자리를 보장하지 않아요. 바꾼 반에서 순서가 <b>맨 뒤</b>가 되고, 자리가 찼으면 <b>대기 번호</b>를 받아요.</p>
       <div class="times">${sb.map((q) => { const left = q.max ? Math.max(0, q.max - q.current) : null; const off = q.state === 'closed' || q.state === 'soon'; return `<button type="button" class="tm ${off ? 'off' : ''}" ${off ? 'disabled' : ''} data-a="smTo" data-app="${esc(id)}" data-to="${esc(q.id)}"><b>${esc(q.opt)}</b><small>${esc(q.schedule || '')}${left === null ? '' : left > 0 ? ` · 남은 자리 ${left}` : ' · 자리 없음(대기)'}</small></button>`; }).join('')}</div>
       <div class="err" id="smErr"></div><div class="btns"><button type="button" class="btn ghost" data-a="close">닫기</button></div>`);
   }
@@ -574,9 +628,9 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
       const tdg = (v) => String(v || '').replace(/\D/g, '');
       window.__LK = j.list;
       const chgRow = (x) => { const c = x.chg; if (!c) return '';
-        if (c.no) return `<div class="lkc off">취소·변경은 <button type="button" class="asl" data-a="ask">문의</button>로 남겨 주세요</div>`;
-        if (!c.ok) return `<div class="lkc off">⛔ 취소·변경 마감이 지났어요${c.untilTxt ? ` (${esc(c.untilTxt)}까지)` : ''}</div>`;
-        return `<div class="lkc"><span>📅 ${c.untilTxt ? `<b>${esc(c.untilTxt)}</b>까지` : '마감 전까지'} 직접 바꿀 수 있어요</span><span class="sp"></span>${(c.sibs || []).length ? `<button type="button" data-a="selfMove" data-app="${esc(x.app)}">반 바꾸기</button>` : ''}<button type="button" class="red" data-a="selfCancel" data-app="${esc(x.app)}">취소하기</button></div>`; };
+        if (c.late) return `<div class="lkc off">⛔ 취소·변경 마감(${esc(c.untilTxt)})이 지나 신청할 수 없어요</div>`;
+        if (!c.ok) return `<div class="lkc off">직접 취소·변경 기간이 아니에요. 꼭 필요하면 <button type="button" class="asl" data-a="askApp" data-app="${esc(x.app)}">요청 남기기</button></div>`;
+        return `<div class="lkc"><span>📅 <b>${esc(c.untilTxt)}</b>까지 신청할 수 있어요</span><span class="sp"></span>${(c.sibs || []).length ? `<button type="button" data-a="selfMove" data-app="${esc(x.app)}">반 변경 신청</button>` : ''}<button type="button" class="red" data-a="selfCancel" data-app="${esc(x.app)}">취소 신청</button></div>`; };
       $('#lkRes').innerHTML = j.list.length ? j.list.map((x) => `<div><span>${esc(x.prog)}${x.opt && x.group ? ` <small>${esc(x.opt)}</small>` : ''}</span><b>${L[x.status] || x.status}${x.status === 'waiting' && x.waitingOrder ? ' ' + x.waitingOrder + '번' : ''}</b></div>${chgRow(x)}${x.teacher && x.teacher.name ? `<div class="lkt">🧑‍🏫 ${esc(x.teacher.name)} 강사님<span class="sp"></span>${tdg(x.teacher.phone).length >= 10 ? `<a href="tel:${tdg(x.teacher.phone)}">📞 전화</a>` : ''}<button type="button" data-a="coach">질문하기</button></div>` : ''}`).join('')
         + (j.list.some((x) => x.teacher && tdg(x.teacher.phone).length >= 10) ? '<p class="sub" style="margin:6px 0 0;font-size:13px">🔒 강사님 번호는 수업을 신청한 분께만 보여요. 수업 연락에만 써 주세요.</p>' : '') : '<p class="sub" style="margin:0">아직 이 단지에서 신청한 내역이 없어요.</p>';
     } catch (err) { $('#lkErr').textContent = err.message; }
@@ -604,6 +658,10 @@ html{word-break:keep-all;overflow-wrap:break-word}h1,h2,h3,h4{text-wrap:balance}
     else if (a === 'manage') goManage();
     else if (a === 'app') goApp(el.dataset.h);
     else if (a === 'ask') ask();
+    else if (a === 'aq') aq(el.dataset.k);
+    else if (a === 'aqApp') aqApp(el.dataset.k, el.dataset.app);
+    else if (a === 'aqSend') aqSend(el.dataset.k);
+    else if (a === 'askApp') { const x = lkOf(el.dataset.app); if (x) aqSend('cancel', x); }
     else if (a === 'coach') { try { sessionStorage.setItem('ah_coach', '1'); } catch (e) {} goApp('ask'); }
     else if (a === 'inst') { try { sessionStorage.setItem('ah_ask', '1'); } catch (e) {} goApp('home'); }
     else if (a === 'copy') navigator.clipboard?.writeText(el.dataset.t).then(() => { el.textContent = '복사했어요'; });
