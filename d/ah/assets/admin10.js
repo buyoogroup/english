@@ -119,7 +119,7 @@
     w.document.write('<p style="font:16px sans-serif;padding:24px">인쇄 화면을 준비하는 중…</p>');
     const go = () => AHQRPrint([{ kind: 'entry', apt: a.name || '', title: (a.name || '') + ' 커뮤니티센터', svg: qrSvg(location.origin + '/at/' + c) }], w);
     if (window.AHQRPrint) return go();
-    const sc = document.createElement('script'); sc.src = '/assets/qrprint.js?v=3'; sc.onload = go; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/assets/qrprint.js?v=4'; sc.onload = go; document.head.appendChild(sc);
   };
   App.ACT.a10LpF = (el) => {
     const K = window.AdminKit, v = el.dataset.v;

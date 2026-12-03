@@ -400,19 +400,19 @@ button.tel{border:0;cursor:pointer;font-family:inherit}
   function qrLay(html) { let o = document.getElementById('qrv'); if (!o) { o = document.createElement('div'); o.id = 'qrv'; document.body.appendChild(o); } o.innerHTML = `<div class="qv">${html}</div>`; o.onclick = (e) => { if (e.target === o || e.target.closest('[data-qx]')) o.remove(); }; return o; }
   async function pickQR() {
     if (!QRL.length) return toast('출석 QR을 만들 수업이 없어요');
-    qrLay(`<div class="qh"><b>어느 수업 QR을 볼까요?</b><button type="button" data-qx>닫기</button></div><p class="qs">수업마다 QR이 따로 있어요. 회원이 휴대폰 카메라로 찍으면 그 수업에 출석돼요.</p>
-      <div class="ql">${QRL.map((x) => `<button type="button" data-qid="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${esc([x.schedule, x.tea ? x.tea + ' 강사' : '', x.apt].filter(Boolean).join(' · '))}</small></span>${x.today ? '<i>오늘</i>' : ''}<em>QR 보기 ›</em></button>`).join('')}</div>
+    qrLay(`<div class="qh"><b>어느 수업 QR을 볼까요?</b><button type="button" data-qx>닫기</button></div><p class="qs">강사님 수업마다 QR 하나예요. 요일·시간이 달라도 회원이 수업 시간에 찍으면 그 시간 수업으로 알아서 출석돼요.</p>
+      <div class="ql">${QRL.map((x) => `<button type="button" data-qid="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${esc([x.tea ? x.tea + ' 강사' : '', x.apt].filter(Boolean).join(' · '))}</small></span>${x.today ? '<i>오늘</i>' : ''}<em>QR 보기 ›</em></button>`).join('')}</div>
       <button type="button" class="qbig" id="qrAllP">🖨 전체 ${QRL.length}개 한꺼번에 인쇄</button>`);
     document.querySelectorAll('#qrv [data-qid]').forEach((b) => b.onclick = () => showQR([b.dataset.qid]));
     document.getElementById('qrAllP').onclick = () => printQR(QRL.map((x) => x.id));
   }
   async function showQR(ids, renew) {
-    const x = QRL.find((y) => y.id === ids[0]) || { id: ids[0], name: '' };
+    const x = QRL.find((y) => y.id === ids[0]) || QRL.find((y) => (y.ids || []).includes(ids[0])) || { id: ids[0], name: '' };
     qrLay('<div class="qh"><b>QR을 불러오는 중…</b><button type="button" data-qx>닫기</button></div>');
     try {
       await loadQRG(); const cs = await qrCodes([x.id], renew); const c = cs[x.id]; if (!c) throw new Error('이 수업 QR을 만들 권한이 없어요');
       qrLay(`<div class="qh"><b>출석 QR</b><button type="button" data-qx>닫기</button></div>
-        <div class="qcard"><h2>${esc(x.name)}</h2><p>${esc([x.schedule, x.tea ? x.tea + ' 강사' : ''].filter(Boolean).join(' · '))}</p><div class="qimg">${qrSvg(atURL(c))}</div><p class="qt">📱 휴대폰 카메라로 찍으면 <b>바로 출석</b>돼요</p></div>
+        <div class="qcard"><h2>${esc(x.name)}</h2><p>${esc(x.tea ? x.tea + ' 강사' : '')}</p><div class="qimg">${qrSvg(atURL(c))}</div><p class="qt">📱 휴대폰 카메라로 찍으면 <b>바로 출석</b>돼요</p></div>
         <div class="qbtns"><button type="button" class="qbig" id="qrP">🖨 인쇄하기</button><button type="button" class="qsm" id="qrBack">다른 수업</button></div>
         <button type="button" class="qnew" id="qrNew">QR을 잃어버렸거나 사진이 퍼졌으면 새로 만들기</button>`);
       document.getElementById('qrP').onclick = () => printQR([x.id]);
@@ -426,8 +426,8 @@ button.tel{border:0;cursor:pointer;font-family:inherit}
       await loadQRG(); const cs = await qrCodes(ids);
       const L = ids.map((id) => ({ x: QRL.find((y) => y.id === id) || { name: '' }, c: cs[id] })).filter((o) => o.c);
       if (!L.length) { if (pw) pw.close(); return toast('인쇄할 QR이 없어요'); }
-      if (!window.AHQRPrint) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/assets/qrprint.js?v=3'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
-      AHQRPrint(L.map(({ x, c }) => ({ kind: 'class', apt: x.apt || '', title: x.name, teacher: x.tea || '', schedule: x.schedule || '', svg: qrSvg(atURL(c)) })), pw || undefined);
+      if (!window.AHQRPrint) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/assets/qrprint.js?v=4'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      AHQRPrint(L.map(({ x, c }) => ({ kind: 'class', apt: x.apt || '', title: x.name, teacher: x.tea || '', svg: qrSvg(atURL(c)) })), pw || undefined);
     } catch (e) { if (pw) pw.close(); toast(e.message || '인쇄하지 못했어요'); }
   }
   async function openScan() {
@@ -700,7 +700,11 @@ window.addEventListener('load',()=>setTimeout(mk,400));
       document.getElementById('ref').onclick = load; qHook(); return;
     }
     const tOpts = (aptId, cur, empty) => `<option value="">${empty}</option>` + TR.filter((t) => !aptId || t.apts.includes(aptId)).map((t) => `<option value="${esc(t.id)}" ${t.id === cur ? 'selected' : ''}>${esc(t.name)}${t.aff ? ' · ' + esc(t.aff) : ''}</option>`).join('');
-    QRL = ALL.filter((p) => !isPast(p)).map((p) => ({ id: p.id, name: p.name, schedule: p.schedule || '', apt: p.apt || '', tea: teaOf(p), today: !!when(p).today })).sort((x, y) => (y.today - x.today));
+    // 같은 강사·같은 종목은 QR 하나로 묶어요. 찍은 시간에 맞는 수업으로 서버가 알아서 출석시켜요
+    const bare = (n) => { const t = String(n || '').replace(/\d{1,2}\s*월(?![요])/g, ' ').replace(/([월화수목금토일])요일/g, '$1 ').replace(/(오전|오후|저녁|밤|아침|새벽)?\s*\d{1,2}\s*(시\s*(\d{1,2}\s*분|반)?|:\d{2})(\s*[~\-]\s*(오전|오후)?\s*\d{1,2}\s*(시\s*(\d{1,2}\s*분|반)?|:\d{2}))?/g, ' ').replace(/(^|[\s,·/(])[월화수목금토일](\s*[,·/]?\s*[월화수목금토일])*(?=[\s,·/)]|$)/g, '$1').replace(/\(\s*[,·/\s]*\)/g, ' ').replace(/\s+/g, ' ').trim(); return t || String(n || ''); };
+    const QG = {};
+    ALL.filter((p) => !isPast(p)).forEach((p) => { const tea = teaOf(p), nm = bare(p.name), k = tea ? [p.apt || '', tea, nm].join('|') : 'p|' + p.id; const g = QG[k] || (QG[k] = { id: p.id, ids: [], name: nm, apt: p.apt || '', tea, today: false }); g.ids.push(p.id); if (when(p).today) g.today = true; });
+    QRL = Object.values(QG).sort((x, y) => (y.today - x.today));
     const OLDSCAN = ALL.some((p) => p.apps.some((a) => ATT(a, ST(a))));
     const SCAN = QRL.length || PSEL ? `<button type="button" class="scanbtn main" id="qrOpen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2M18 18h2v2"/></svg><span>${PSEL ? '이 수업 출석 QR 보여 주기·인쇄' : '출석 QR 보여 주기·인쇄'}<small>회원이 휴대폰 카메라로 찍으면 바로 출석돼요</small></span></button>${OLDSCAN ? '<button type="button" class="qrold" id="scanAll">휴대폰 QR을 못 찍는 분은 내가 대신 찍기</button>' : ''}` : '';
     const FIND = `<label class="find"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a8191" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${PSEL ? '이 수업에서 이름·번호·동호수로 찾기' : '이름·전화번호·동호수로 찾기'}" value="${esc(Q)}"></label>`;
