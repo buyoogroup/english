@@ -21,3 +21,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .a7-ready-s span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a7-ready-s small{color:#4b6b55;font-size:12.5px;margin-left:4px}
 .a7-ready-s i{font-style:normal;font-weight:800;white-space:nowrap}
+/* 문의 대화: 메신저처럼 위에서 아래로 */
+.u8-th{flex-wrap:nowrap!important;flex-direction:column!important}
+.u8-th.adm{max-height:min(52vh,460px)!important;overflow-y:auto!important;overflow-x:hidden!important;padding:10px!important;background:#f5f8fb!important;border-radius:14px}
+.u8-th .u8-b{flex:none;max-width:86%!important}
