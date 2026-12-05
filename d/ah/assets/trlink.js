@@ -132,14 +132,14 @@
   function needRN() { const f = meFull(); if (!f.id || f.guest) return false; return f.needRealName === true || !f.realNameOk; }
   function openRN(edit) {
     if (!needRN()) return; rnOpen = true;
-    const f = meFull(), ok = okName(f.name) && !edit;
+    const f = meFull(), ok = okName(f.name) && !edit && f.needRealName !== true; // 관리자가 '실명 다시 받기'를 켠 계정은 바로 적는 칸으로
     const ask = `<p class="tl-intro">아파트홈은 신청·문의·승인을 정확히 확인할 수 있게 <b>실명</b>으로 써요.<br><small>실명 인증은 하지 않아요. 본인이 확인만 해 주세요.</small></p>
       <div style="padding:16px;border-radius:16px;background:#fff;border:1.5px solid #cfe2f3;text-align:center;margin-bottom:12px"><small style="color:#667085;font-size:14px">지금 이름</small><b style="display:block;font-size:24px;margin-top:4px">${E(f.name || '')}</b></div>
       <button type="button" class="btn primary block" data-act="rnYes" style="min-height:56px;font-size:17.5px">네, 제 실명이 맞아요</button>
       <button type="button" class="tl-none" data-act="rnEdit">아니요, 실명으로 고칠게요</button>`;
     const form = `<p class="tl-intro">아파트홈은 신청·문의·승인을 정확히 확인할 수 있게 <b>실명</b>으로 써요.<br><small>실명 인증은 하지 않아요. 본인 실명을 적어 주세요.</small>${f.name ? `<br><small>지금 이름: ${E(f.name)}</small>` : ''}</p>
       <label style="display:block;font-weight:700;font-size:15.5px;margin:4px 0 6px">실명</label>
-      <input id="rnIn" type="text" autocomplete="name" maxlength="30" placeholder="예: 홍길동" value="${okName(f.name) ? E(f.name) : ''}" style="width:100%;min-height:54px;font-size:19px;padding:0 14px;border-radius:14px;border:1.5px solid #c9d6e3">
+      <input id="rnIn" type="text" autocomplete="name" maxlength="30" placeholder="예: 홍길동" value="${okName(f.name) && f.needRealName !== true ? E(f.name) : ''}" style="width:100%;min-height:54px;font-size:19px;padding:0 14px;border-radius:14px;border:1.5px solid #c9d6e3">
       <label style="display:flex;gap:10px;align-items:center;margin:12px 0 0;font-size:15.5px;font-weight:700"><input id="rnOk" type="checkbox" style="width:24px;height:24px"> 제 실명이 맞아요</label>
       <button type="button" class="btn primary block" data-act="rnSave" style="min-height:54px;font-size:17px;margin-top:12px">저장하고 들어가기</button>
       <button type="button" class="tl-none" data-act="logout">지금은 어려워요 · 로그아웃</button>`;
