@@ -16,6 +16,13 @@
     if (c.reply) { const ops = t.filter((m) => m.by === 'op'), last = ops[ops.length - 1]; if (!last || (last.text !== c.reply && String(c.repliedAt || '') > String(last.at || ''))) t.push({ by: 'op', text: c.reply, at: c.repliedAt || c.createdAt }); }
     return t.sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
   }
+  // 문의한 분이 이 단지에서 신청한 수업(어떤 프로그램, 강사, 지금 상태)을 문의 카드에 바로 보여요
+  function histMini(m) {
+    const u = byId('users', m.userId); if (!u || !window.U8Hist) return '';
+    const H = U8Hist(m, u); const md = (d) => { const t = Date.parse(d || 0); if (!t) return ''; const q = new Date(t + 9 * 36e5).toISOString(); return Number(q.slice(5, 7)) + '월 ' + Number(q.slice(8, 10)) + '일'; };
+    if (!H.length) return `<div class="a9-hm"><b>📋 ${E(u.name || '')}님 신청 내역</b><p class="none">이 단지에서 신청한 수업이 없어요</p></div>`;
+    return `<div class="a9-hm"><b>📋 ${E(u.name || '')}님 신청 내역 ${H.length}건</b>${H.slice(0, 6).map((x) => `<p class="${x.on ? '' : 'x'}"><i class="${x.a.status === 'waiting' ? 'w' : x.on ? '' : 'x'}">${E(x.st)}</i><span><b>${E(x.p.name || '지난 수업')}</b><small>${E([x.tn ? '강사 ' + x.tn : '', x.p.schedule, (x.a.appliedAt || x.a.createdAt) ? md(x.a.appliedAt || x.a.createdAt) + ' 신청' : '', x.a.movedFromName ? x.a.movedFromName + '에서 옮김' : '', x.a.cancelledAt ? md(x.a.cancelledAt) + ' 취소' : ''].filter(Boolean).join(' · '))}</small></span></p>`).join('')}</div>`;
+  }
   const stateOf = (m) => (m.status === '완료' ? 'done' : window.U8Need && U8Need(m) ? 'need' : 'wait');
   const ST = { need: ['답장 필요', 'amber'], wait: ['기다리는 중', 'blue'], done: ['완료', 'gray'] };
   function when(s) {
@@ -68,6 +75,7 @@
   .a9-fwl{display:flex;flex-direction:column;gap:8px}.a9-fwl label{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid #e4eaf1;cursor:pointer}.a9-fwl input{width:22px;height:22px;flex:none}.a9-fwl b{display:block;font-size:16.5px}.a9-fwl small{display:block;color:#4b5b70;font-size:14px;margin-top:2px}
   .a9-gd{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#fff8e6;color:#7a4a00;font-size:14px;line-height:1.5;word-break:keep-all}
   .a9-det .a9-body{margin:12px 0 0;font-size:15px;line-height:1.6;color:#22364a;white-space:pre-wrap;word-break:break-word}
+  .a9-hm{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f6f8fb;border:1px solid #e3e8ef}.a9-hm>b{display:block;font-size:14.5px;margin-bottom:4px}.a9-hm p{display:flex;gap:8px;align-items:flex-start;margin:0;padding:6px 0;border-top:1px solid #eef1f5}.a9-hm p.none{color:#667085;font-size:14px;border:0}.a9-hm i{flex:none;font-style:normal;font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e7f6ec;color:#067647}.a9-hm i.w{background:#fff4e5;color:#9a5b00}.a9-hm i.x{background:#f2f4f7;color:#667085}.a9-hm span{display:flex;flex-direction:column;min-width:0}.a9-hm span b{font-size:15px;word-break:keep-all}.a9-hm small{font-size:13px;color:#667085;word-break:keep-all}.a9-hm p.x span b{color:#667085}
   .a9-det .a9-who{margin:8px 0 0;font-size:13px;color:#667085}
   .a9-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
   .a9-act .btn{min-height:42px}
@@ -118,12 +126,13 @@
       <div class="a9-det" ${open ? '' : 'hidden'}>
         <p class="a9-body">${E(m.body)}</p>
         <p class="a9-who">${E(who)} · 접수 ${E(fmtDT(m.createdAt))}</p>
+        ${k !== 'trainer' ? histMini(m) : ''}
         ${gdOf(m, s, k)}
-        ${(m.fwdLog || []).length ? `<p class="a9-fw">📨 ${(m.fwdLog || []).slice(-2).map((f) => `${E((f.to || []).map((id) => (byId('users', id) || {}).name || '').filter(Boolean).join(', '))} 강사님께 확인 요청함 · ${E(fmtDT(f.at))}`).join('<br>')}</p>` : ''}
+        ${(m.fwdLog || []).length ? `<p class="a9-fw">📨 ${(m.fwdLog || []).slice(-2).map((f) => `${E((f.to || []).map((id) => (byId('users', id) || {}).name || '').filter(Boolean).join(', '))} 님께 확인 요청함 · ${E(fmtDT(f.at))}`).join('<br>')}</p>` : ''}
         ${window.U8AdmThread ? U8AdmThread(m) : m.reply ? `<div class="reply"><b>답변</b><p class="pre">${E(m.reply)}</p></div>` : ''}
         <div class="a9-act">
           <button class="btn sm primary" data-act="aReply" data-id="${E(m.id)}">${s === 'need' ? '답장하기' : '대화 보기'}</button>
-          ${k !== 'trainer' ? `<button class="btn sm outline" data-act="a9Fwd" data-id="${E(m.id)}">📨 강사 확인 요청</button>` : ''}
+          ${k !== 'trainer' ? `<button class="btn sm outline" data-act="a9Fwd" data-id="${E(m.id)}">📨 담당자 확인 요청</button>` : ''}
           <select class="st-sel" data-change="aCpSt" data-id="${E(m.id)}" aria-label="처리 상태">${['접수', '처리중', '완료'].map((f) => `<option ${f === m.status ? 'selected' : ''}>${f}</option>`).join('')}</select>
           <span style="flex:1"></span>
           <button class="btn sm outline red" data-act="aDel" data-col="complaints" data-id="${E(m.id)}">삭제</button>
@@ -196,7 +205,7 @@
     const dh = mb.dong ? `${mb.dong}동 ${mb.ho || ''}호` : '';
     return `<div class="a9-rb"><b>${E(u.name || '입주민')}님${dh ? ' · ' + E(dh) : ''}</b>
       <small>${E(aptName(m.aptId))}${u.createdAt ? ' · ' + E(ymd2(u.createdAt)) + ' 가입' : ''}</small>
-      <div class="a9-rh">${H.length ? H.slice(0, 8).map((x) => `<p class="${x.on ? '' : 'x'}"><i class="${x.a.status === 'waiting' ? 'w' : x.on ? '' : 'x'}">${E(x.st)}</i><span>${E(x.p.name || '지난 수업')}<small>${E([x.p.schedule, (x.a.appliedAt || x.a.createdAt) ? ymd2(x.a.appliedAt || x.a.createdAt) + ' 신청' : '', x.a.movedFromName ? x.a.movedFromName + '에서 옮김' : '', x.a.cancelledAt ? ymd2(x.a.cancelledAt) + ' 취소' : ''].filter(Boolean).join(' · '))}</small></span></p>`).join('') : '<p class="none">신청한 수업이 없어요</p>'}</div>
+      <div class="a9-rh">${H.length ? H.slice(0, 8).map((x) => `<p class="${x.on ? '' : 'x'}"><i class="${x.a.status === 'waiting' ? 'w' : x.on ? '' : 'x'}">${E(x.st)}</i><span>${E(x.p.name || '지난 수업')}<small>${E([x.tn ? '강사 ' + x.tn : '', x.p.schedule, (x.a.appliedAt || x.a.createdAt) ? ymd2(x.a.appliedAt || x.a.createdAt) + ' 신청' : '', x.a.movedFromName ? x.a.movedFromName + '에서 옮김' : '', x.a.cancelledAt ? ymd2(x.a.cancelledAt) + ' 취소' : ''].filter(Boolean).join(' · '))}</small></span></p>`).join('') : '<p class="none">신청한 수업이 없어요</p>'}</div>
       <div class="a9-ra"><span>🚪 입장 최근 30일 <b>${n30}번</b>${at[0] ? ` (마지막 ${E(ymd2(at[0].date + 'T00:00:00+09:00'))})` : ''}</span><span>💬 문의 <b>${qs}건</b></span></div></div>`;
   }
   function personRow(p, kind, on, note, teach) {
@@ -310,4 +319,73 @@
   if (window.MutationObserver) { let q = 0; new MutationObserver(() => { if (q) return; q = 1; setTimeout(() => { q = 0; try { trainerForm(); } catch (e) { console.error(e); } }, 80); }).observe(document.documentElement, { childList: true, subtree: true }); }
   // 기본 문의 화면 대신 이 화면을 써요(메뉴 꾸미기는 다른 파일들이 그대로 해요)
   if (window.Admin4 && Admin4.pages) Admin4.pages.complaints = page;
+})();
+
+/* 목록 사진(썸네일)에 보일 곳 고르기: 사진에서 얼굴·로고를 누르거나, 얼굴 자동 찾기 */
+(function () {
+  if (!window.App || !App.ACT) return;
+  const st = document.createElement('style');
+  st.textContent = `.lp-fp{display:grid;gap:6px;margin:4px 0 10px;padding:12px;border-radius:14px;background:#f6f9fc;border:1px solid #dfe7f0}.lp-fp>b{font-size:15px}.lp-fp>small{font-size:13.5px;color:#4b5b70;word-break:keep-all}
+.lp-fp-r{display:flex;gap:10px;align-items:flex-start}.lp-fp-big{position:relative;flex:1;min-width:0;border-radius:10px;overflow:hidden;background:#e9eef4;cursor:crosshair;min-height:60px}
+.lp-fp-big img{display:block;width:100%;height:auto;pointer-events:none}.lp-fp-big i{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #1677d2,0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+.lp-fp-sm{flex:none;width:84px;height:84px;border-radius:14px;overflow:hidden;background:#e9eef4;border:2px solid #1677d2}.lp-fp-sm img{width:100%;height:100%;object-fit:cover;display:block}
+.lp-fp-auto{justify-self:start;padding:8px 14px;border-radius:999px;border:1.5px solid #c9dcf2;background:#fff;color:#175cd3;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}`;
+  document.head.appendChild(st);
+  const box = () => document.querySelector('#modal .lp-fp');
+  const setPos = (x, y) => {
+    const b = box(); if (!b) return;
+    const pos = `${Math.round(x)}% ${Math.round(y)}%`;
+    b.querySelector('input[name=imgPos]').value = pos;
+    const i = b.querySelector('.lp-fp-big i'); if (i) { i.style.left = Math.round(x) + '%'; i.style.top = Math.round(y) + '%'; }
+    const sm = b.querySelector('.lp-fp-sm img'); if (sm) sm.style.objectPosition = pos;
+  };
+  const curSrc = () => { const f = document.querySelector('#modal input[name=image]'); return f ? f.value.trim() : ''; };
+  const sync = () => {
+    const b = box(); if (!b) return; const src = curSrc();
+    const big = b.querySelector('.lp-fp-big'), sm = b.querySelector('.lp-fp-sm');
+    const bi = big.querySelector('img'), si = sm.querySelector('img');
+    if (!src) { if (bi) bi.remove(); if (si) si.remove(); return; }
+    if (bi && bi.getAttribute('src') === src) return;
+    big.querySelectorAll('img').forEach((x) => x.remove()); sm.innerHTML = '';
+    const a = document.createElement('img'); a.src = src; a.alt = ''; big.prepend(a);
+    const c = document.createElement('img'); c.src = src; c.alt = ''; sm.appendChild(c);
+    setPos(50, 50); auto(true);
+  };
+  App.ACT.lpFocus = function (el, ev) {
+    const img = el.querySelector('img'); if (!img || !ev) return;
+    const r = img.getBoundingClientRect(); const x = ((ev.clientX - r.left) / r.width) * 100, y = ((ev.clientY - r.top) / r.height) * 100;
+    setPos(Math.max(0, Math.min(100, x)), Math.max(0, Math.min(100, y)));
+  };
+  // 얼굴(살색이 모인 곳)을 먼저 찾고, 없으면 색이 진하고 글자·로고처럼 대비가 큰 곳을 골라요
+  async function auto(quiet) {
+    const src = curSrc(); if (!src) return quiet || toast('먼저 대표 사진을 넣어 주세요');
+    try {
+      if ('FaceDetector' in window) {
+        const im = await loadImg(src); const fs = await new window.FaceDetector({ maxDetectedFaces: 3 }).detect(im);
+        if (fs && fs.length) { const f = fs.sort((a, b) => b.boundingBox.width - a.boundingBox.width)[0].boundingBox; setPos((f.x + f.width / 2) / im.naturalWidth * 100, (f.y + f.height / 2) / im.naturalHeight * 100); return quiet || toast('얼굴을 찾았어요'); }
+      }
+      const im = await loadImg(src), W = 48, H = Math.max(8, Math.round(48 * im.naturalHeight / im.naturalWidth));
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, W, H);
+      const d = cx.getImageData(0, 0, W, H).data, G = 6, gw = W / G, gh = H / G, skin = Array(G * G).fill(0), sal = Array(G * G).fill(0);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const k = (y * W + x) * 4, r = d[k], g = d[k + 1], b = d[k + 2], cb = 128 - 0.169 * r - 0.331 * g + 0.5 * b, cr = 128 + 0.5 * r - 0.419 * g - 0.081 * b;
+        const cell = Math.min(G - 1, Math.floor(y / gh)) * G + Math.min(G - 1, Math.floor(x / gw));
+        if (cb > 77 && cb < 127 && cr > 137 && cr < 173 && r > 95 && r > g && r > b) skin[cell]++;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b); sal[cell] += (mx - mn) / 255 + (x > 0 ? Math.abs(r - d[k - 4]) / 255 : 0);
+      }
+      const per = (W * H) / (G * G); let best = -1, bi = 0;
+      skin.forEach((v, i) => { if (v / per > 0.25 && v > best) { best = v; bi = i; } });
+      let msg = '얼굴로 보이는 곳을 골랐어요';
+      if (best < 0) { sal.forEach((v, i) => { if (v > best) { best = v; bi = i; } }); msg = '얼굴은 못 찾아서 로고·글자처럼 눈에 띄는 곳을 골랐어요'; }
+      setPos(((bi % G) + 0.5) / G * 100, (Math.floor(bi / G) + 0.5) / G * 100);
+      if (!quiet) toast(msg + '. 다르면 사진에서 직접 눌러 주세요');
+    } catch (e) { if (!quiet) toast('자동으로 찾지 못했어요. 사진에서 얼굴이나 로고를 직접 눌러 주세요'); }
+  }
+  function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
+  App.ACT.lpFocusAuto = function () { auto(false); };
+  // 사진을 바꾸면 미리보기도 같이 바뀌어요. 처음 여는데 위치가 비어 있으면 자동으로 한 번 찾아요
+  document.addEventListener('input', (e) => { if (e.target && e.target.name === 'image' && e.target.closest('#lpF')) setTimeout(sync, 50); });
+  document.addEventListener('change', (e) => { if (e.target && e.target.name === 'image' && e.target.closest('#lpF')) setTimeout(sync, 50); });
+  new MutationObserver(() => { const b = box(); if (!b || b.dataset.init) return; b.dataset.init = '1'; if (!b.querySelector('input[name=imgPos]').value && curSrc()) auto(true);
+    const pv = document.querySelector('#lpF .ip-prev'); if (pv) new MutationObserver(() => setTimeout(sync, 80)).observe(pv, { childList: true, subtree: true }); }).observe(document.body, { childList: true, subtree: true });
 })();

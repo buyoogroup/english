@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
     }
     const progs = vis.map((p: any) => ({ tids: tidOf[p.id] || [], chg: selfOk(p) ? md16(cutOf(p)) : lateOf(p) ? "late|" + md16(cutOf(p)) : "no",
       id: p.id, name: p.name, group: p.group || "", opt: p.opt || "", instructor: p.instructor || "", info: p.instructorInfo || "", schedule: p.schedule || "",
-      max: p.max || 0, current: p.current || 0, price: p.price || 0, image: p.image || "", images: p.images || [],
+      max: p.max || 0, current: p.current || 0, price: p.price || 0, image: p.image || "", imgPos: clean(p.imgPos, 20), images: p.images || [],
       applyStart: p.applyStart || "", applyEnd: p.applyEnd || "", type: p.type || "GX", needCode: !!p.code,
       reapply: !!p.reapply, category: p.category || "", state: stateOf(p), sort: p.sort ?? 0, createdAt: p.createdAt || "", survey: p.survey || "",
     })).sort((x: any, y: any) => (x.sort - y.sort) || String(y.createdAt).localeCompare(String(x.createdAt)));

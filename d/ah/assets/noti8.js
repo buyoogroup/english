@@ -282,18 +282,20 @@ button.u8-more{display:inline-flex;margin-top:10px;padding:8px 14px;border-radiu
   // 이 분이 이 단지에서 신청한 수업 (반 옮기기·확인을 답장 창에서 바로)
   // 이 입주민의 신청 이력(이 단지): 지금 신청·대기 먼저, 취소는 아래로
   const mdd = (d) => { const k = kst(d); return k ? Number(k.slice(5, 7)) + '월 ' + Number(k.slice(8, 10)) + '일' : ''; };
+  // 수업 강사 이름: 지정된 강사가 있으면 그 사람, 없으면 프로그램에 적힌 강사 이름
+  window.U8TName = (p, a) => { const ids = a && a.trainerId ? [a.trainerId] : (p.trainerIds && p.trainerIds.length ? p.trainerIds : p.trainerId ? [p.trainerId] : []); const ns = ids.map((id) => (find('users', id) || {}).name).filter(Boolean); return ns.length ? ns.join(', ') : String(p.instructor || '').trim(); };
   window.U8Hist = (c, u) => {
     const ph = dg(u && u.phone); if (!ph) return [];
     return L('liteApps').filter((a) => a.aptId === c.aptId && dg(a.phone) === ph).map((a) => ({ a, p: find('liteProgs', a.progId) || {} }))
       .sort((x, y) => (x.a.status === 'cancelled') - (y.a.status === 'cancelled') || String(y.a.appliedAt || y.a.createdAt || '').localeCompare(String(x.a.appliedAt || x.a.createdAt || '')))
-      .map((x) => Object.assign(x, { st: x.a.status === 'waiting' ? `대기${x.a.waitingOrder ? ' ' + x.a.waitingOrder + '번' : ''}` : x.a.status === 'cancelled' ? '취소' : x.a.status === 'moving' ? '옮기는 중' : '신청', on: x.a.status !== 'cancelled' }));
+      .map((x) => Object.assign(x, { tn: window.U8TName(x.p, x.a), st: x.a.status === 'waiting' ? `대기${x.a.waitingOrder ? ' ' + x.a.waitingOrder + '번' : ''}` : x.a.status === 'cancelled' ? '취소' : x.a.status === 'moving' ? '옮기는 중' : '신청', on: x.a.status !== 'cancelled' }));
   };
   function appsBox(c, u) {
     const H = window.U8Hist(c, u);
     if (!H.length) return dg(u && u.phone) ? '<div class="u8-apps"><b>신청 이력</b><p class="u8-hn">이 단지에서 신청한 수업이 없어요</p></div>' : '';
     const on = H.filter((x) => x.on).length;
-    const row = ({ a, p, st, on: live }) => {
-      const sub = [p.schedule, Number(p.price) ? Math.round(p.price / 1e3) / 10 + '만원' : '', (a.appliedAt || a.createdAt) ? mdd(a.appliedAt || a.createdAt) + ' 신청' : '', a.movedFromName ? mdd(a.movedAt) + ' ' + a.movedFromName + '에서 옮김' : '', a.cancelledAt ? mdd(a.cancelledAt) + ' 취소' + (a.cancelledBy === 'self' ? '(본인)' : a.cancelledBy ? '(운영사)' : '') : ''].filter(Boolean).join(' · ');
+    const row = (x0) => { const { a, p, st, on: live } = x0;
+      const sub = [p.schedule, x0.tn ? '강사 ' + x0.tn : '', Number(p.price) ? Math.round(p.price / 1e3) / 10 + '만원' : '', (a.appliedAt || a.createdAt) ? mdd(a.appliedAt || a.createdAt) + ' 신청' : '', a.movedFromName ? mdd(a.movedAt) + ' ' + a.movedFromName + '에서 옮김' : '', a.cancelledAt ? mdd(a.cancelledAt) + ' 취소' + (a.cancelledBy === 'self' ? '(본인)' : a.cancelledBy ? '(운영사)' : '') : ''].filter(Boolean).join(' · ');
       return `<div class="u8-ap ${live ? '' : 'x'}"><span><i class="${a.status === 'waiting' ? 'w' : live ? '' : 'x'}">${st}</i>${E(p.name || '지난 수업')}${sub ? `<small>${E(sub)}</small>` : ''}</span>${live && p.id && !p.hidden ? `<button type="button" class="btn xs outline" data-act="u8Move" data-id="${E(a.id)}">반 옮기기</button>` : ''}</div>`;
     };
     return `<div class="u8-apps"><b>신청 이력 ${H.length}건${on && on < H.length ? ` <small>(지금 ${on}개 · 취소 ${H.length - on}개)</small>` : ''}</b>${H.slice(0, 10).map(row).join('')}</div>`;
