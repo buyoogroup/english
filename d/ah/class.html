@@ -42,7 +42,7 @@
 .rsgo{width:100%;margin-top:14px;min-height:58px;border-radius:16px;border:0;background:#0f1d33;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
 .rsgo:disabled{background:#cbd5e1;color:#f8fafc;cursor:not-allowed}
 .rscnt{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fef2f2;border:1.5px solid #fca5a5;color:#7f1d1d;font-size:15px;line-height:1.55}.rscnt b{color:#b91c1c}.rscnt small{color:#991b1b}
-.rlog-btn{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:4px 10px;border-radius:99px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:13px;font-weight:800;color:#334155;cursor:pointer}
+.rlog-btn{text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:4px 10px;border-radius:99px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:13px;font-weight:800;color:#334155;cursor:pointer}
 .rltop{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rltop span{padding:6px 10px;border-radius:99px;background:#f1f5f9;font-size:14px}
 .rlnote{font-size:13.5px;color:#64748b;line-height:1.5;margin:6px 0 4px}
 .rlday{margin:14px 0 6px;font-size:14px;font-weight:800;color:#0f1d33}
@@ -1048,7 +1048,7 @@ window.addEventListener('load',()=>setTimeout(mk,400));
         ${t.A.length ? '<p class="hint">출석은 QR로 자동 기록돼요. 휴대폰이 없는 분은 출석 칸을 눌러 손으로 표시할 수 있어요.</p>' : ''}
         ${pv || nx ? pn : ''}`;
     }
-    $app.innerHTML = head + QROW() + `<p class="pnote">🔒 입주민 개인정보예요. 수업 연락에만 써 주세요.${BOSS() ? '' : ' 번호는 눌러야 보여요.'}${DATA.as ? '' : `<button type="button" class="rlog-btn" id="rlogBtn">📜 ${DATA.manage ? '명단 받기 기록' : '내가 받은 명단 기록'}</button><button type="button" class="rlog-btn" id="lnkBtn">🔗 링크 모음</button>`}</p>
+    $app.innerHTML = head + QROW() + `<p class="pnote">🔒 입주민 개인정보예요. 수업 연락에만 써 주세요.${BOSS() ? '' : ' 번호는 눌러야 보여요.'}${DATA.as ? '' : `<button type="button" class="rlog-btn" id="rlogBtn">📜 ${DATA.manage ? '명단 받기 기록' : '내가 받은 명단 기록'}</button><button type="button" class="rlog-btn" id="lnkBtn">🔗 링크 모음</button>${DATA.role === 'trainer' && !DATA.manage ? '<a class="rlog-btn" href="/?tl=1">＋ 맡은 수업 추가 신청</a>' : ''}`}</p>
       ${DATA.role === 'admin' && !DATA.as && TR.length && !PSEL ? `<label class="asview">강사가 보는 화면 미리 보기 <select id="asSel"><option value="">강사 고르기</option>${TR.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}${t.aff ? ' · ' + esc(t.aff) : ''}</option>`).join('')}</select></label>` : ''}
       ${body}`;
     document.getElementById('ref').onclick = () => { toast('새로 불러왔어요'); load(); };
