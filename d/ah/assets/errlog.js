@@ -34,3 +34,38 @@
   };
   wrap(); document.addEventListener('DOMContentLoaded', wrap); setTimeout(wrap, 1500); setTimeout(wrap, 5000);
 })();
+
+/* 새로 바뀐 내용 자동 반영: 사이트가 새로 올라가면 열린 화면도 다시 불러와요 (로그인은 그대로)
+   - 다른 앱 갔다가 돌아올 때 바로, 화면을 보는 중이면 손을 뗀 지 20초 뒤에 조용히 새로고침
+   - 글을 쓰는 중이거나 창이 열려 있으면 기다렸다가 해요 */
+(function () {
+  if (window.AH_UPD) return; window.AH_UPD = 1;
+  var tag = '', stale = false, lastAct = Date.now(), PAGE = location.pathname.replace(/\/$/, '') || '/index.html';
+  var src = /\.html$/.test(PAGE) ? PAGE : PAGE === '/class' ? '/class.html' : '/index.html';
+  ['pointerdown', 'keydown', 'input', 'scroll', 'touchstart'].forEach(function (e) { document.addEventListener(e, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
+  var busy = function () {
+    var a = document.activeElement;
+    if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.value) return true;
+    var m = document.getElementById('modal'); if (m && m.classList.contains('open')) return true;
+    if (document.querySelector('.rpv.on, #rpv:not([hidden]), body.rp-on')) return true;
+    return false;
+  };
+  var reload = function () { try { sessionStorage.setItem('ah_upd_at', String(Date.now())); } catch (e) {} location.reload(); };
+  var check = async function () {
+    try {
+      var r = await fetch(src + '?_v=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      var t = r.headers.get('etag') || r.headers.get('last-modified') || '';
+      if (!t) return;
+      if (!tag) { tag = t; return; }
+      if (t !== tag) stale = true;
+    } catch (e) {}
+  };
+  var tick = function () {
+    if (!stale) return;
+    try { if (Date.now() - Number(sessionStorage.getItem('ah_upd_at') || 0) < 60e3) return; } catch (e) {}
+    if (document.hidden) return;
+    if (!busy() && Date.now() - lastAct > 20e3) reload();
+  };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; check().then(function () { if (stale && !busy()) reload(); }); });
+  setTimeout(check, 4000); setInterval(check, 90e3); setInterval(tick, 5e3);
+})();
