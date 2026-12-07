@@ -1,0 +1,18 @@
+/* 어떤 휴대폰·글자 크기에서도 화면 밖으로 잘리지 않게 */
+html{overflow-x:clip}
+img,video,iframe,svg,canvas{max-width:100%}
+input,select,textarea{min-width:0;max-width:100%}
+.auth-card{grid-template-columns:minmax(0,1fr)}
+.auth-card>*{min-width:0}
+.ap-find input{width:100%;flex:1 1 0}
+.apt-pick .ap .ap-t{min-width:0}
+.apt-pick .ap b,.apt-pick .ap small{overflow-wrap:anywhere;word-break:keep-all}
+.go-steps li{min-width:0;word-break:keep-all}
+.go-now b{word-break:keep-all;overflow-wrap:anywhere}
+.landing-hero .lh-img img{object-position:center 60%}
+/* 쉽게 읽히게 */
+.seg:has(>button:only-child){display:none}
+.info-box{font-size:15px}
+.me-ids,.row2{flex-wrap:wrap;min-width:0}
+.row2>*{min-width:0}
+.pass-err p{font-size:16px;line-height:1.5;word-break:keep-all;padding:0 8px}

@@ -1,0 +1,1 @@
+window.APTHOME_CONFIG={supabaseUrl:"https://xkicsybvfksuknbdvrrn.supabase.co",supabaseKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhraWNzeWJ2ZmtzdWtuYmR2cnJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NjY2MDEsImV4cCI6MjExMDM0MjYwMX0.7GqTSDOwlCqfS_PKRTN8dA2wWO-iC58SsPHgIO6-hSQ"};

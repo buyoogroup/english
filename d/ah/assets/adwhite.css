@@ -1,0 +1,11 @@
+/* 관리자 화면: 흰 바탕 기본 */
+body:has(.a-shell){background:#fff!important}
+body:has(.a-shell) .a-top{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e6ebf1}
+body:has(.a-shell) .a-side{background:#fff!important;border-right:1px solid #e6ebf1}
+body:has(.a-shell) .a-tab{background:#fff!important;border-top:1px solid #e6ebf1}
+body:has(.a-shell) .a-card{background:#fff;border:1px solid #e6ebf1;box-shadow:0 1px 3px rgba(16,38,58,.04)}
+body:has(.a-shell) .modal-wrap .modal{background:#fff!important}
+body:has(.a-shell) .modal-wrap .modal-head{background:#fff!important;border-bottom:1px solid #eef1f5}
+body:has(.a-shell) .modal-wrap .modal-foot{border-top:1px solid #eef1f5}
+body:has(.a-shell) .form input:not([type=checkbox]):not([type=radio]),body:has(.a-shell) .form select,body:has(.a-shell) .form textarea,body:has(.a-shell) .a-sel,body:has(.a-shell) .a-in{background:#fff!important;border:1px solid #d5dee8!important}
+body:has(.a-shell) .form input:focus,body:has(.a-shell) .form select:focus,body:has(.a-shell) .form textarea:focus{border-color:#1784d1!important;box-shadow:0 0 0 3px rgba(23,132,209,.12)}

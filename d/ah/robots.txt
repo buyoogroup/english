@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /card/
+Disallow: /api/
+Disallow: /r/
+
+User-agent: Yeti
+Allow: /
+Disallow: /card/
+Disallow: /r/
+
+# 단지별·지역별 안내 페이지는 꼭 수집해 주세요
+Allow: /apt/
+Allow: /area/
+Allow: /faq.html
+
+Sitemap: https://apt-home.co.kr/sitemap.xml

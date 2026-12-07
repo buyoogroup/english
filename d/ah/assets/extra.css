@@ -1,0 +1,15 @@
+.social{display:grid;gap:10px;margin:6px 0 4px}
+.btn.kakao{background:#FEE500;color:#191919;border:0}
+.btn.kakao:hover{background:#f5dc00}
+.btn.naver{background:#03C75A;color:#fff;border:0}
+.btn.naver:hover{background:#02b350}
+.social .or{display:flex;align-items:center;gap:10px;color:var(--muted,#888);font-size:13px;margin:6px 0}
+.social .or:before,.social .or:after{content:"";flex:1;height:1px;background:var(--line,#e5e5e5)}
+
+/* 관리자 화면 바로가기: 머리글의 일반 단추처럼 차분하게 */
+.pill-btn{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 12px;border-radius:10px;background:#fff;color:#1f2433;border:1.5px solid #dfe2ea;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:none;animation:none}
+.pill-btn svg{color:#4f46e5}
+.pill-btn:hover{background:#f4f5f9}
+body[data-theme=dark] .pill-btn{background:#1f2230;color:#e8eaf2;border-color:#343849}
+.r-top .r-apt{min-width:0}
+.r-top .r-apt select,.r-top .r-apt b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
