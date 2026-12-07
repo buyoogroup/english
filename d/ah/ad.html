@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>추천 상품</title>
+<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>
+<script>
+  /* 광고가 실제로 뜨면 자리를 보여 주고, 막혔거나 비어 있으면 빈 칸을 숨겨요 */
+  (function () {
+    var fe = null; try { fe = window.frameElement; } catch (e) {}
+    var box = fe && fe.parentNode, settled = false;
+    function done(ok) { if (settled || !box) return; settled = true; if (ok) { box.classList.remove('wait'); } else { box.classList.add('none'); box.style.display = 'none'; } }
+    window.__adFail = function () { done(false); };
+    var t0 = Date.now();
+    (function chk() { if (document.querySelector('iframe')) return done(true); if (Date.now() - t0 > 8000) return done(false); setTimeout(chk, 400); })();
+  })();
+</script>
+<script src="https://ads-partners.coupang.com/g.js" onerror="__adFail()"></script>
+<script>
+  try {
+    var w = Math.min(680, Math.max(300, document.documentElement.clientWidth || window.innerWidth || 360));
+    new PartnersCoupang.G({ "id": 657570, "trackingCode": "AF8071406", "subId": null, "template": "carousel", "width": String(w), "height": "140" });
+  } catch (e) { __adFail(); }
+</script>
+</body></html>
