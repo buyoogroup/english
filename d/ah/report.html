@@ -189,7 +189,7 @@
 
   /* 크게 보기(휴대폰에서 읽기 편하게) */
   function drawScr(r) {
-    var H = highlights(r), rr = r.households ? pct(r.total, r.households) : null;
+    var H = highlights(r), rr = r.households && r.total <= r.households ? pct(r.total, r.households) : null;
     var h = '<div class="card hero"><span class="k">설문 결과 · ' + state(r) + '</span><h1>' + esc(r.survey.title) + '</h1><p>' + esc(r.apt.name) + '<br>' + fmt(r.survey.startAt) + ' ~ ' + fmt(r.survey.endAt) + '</p>' +
       '<div class="kpi"><div><small>응답</small><b>' + r.total + '명</b></div><div><small>' + (rr != null ? '참여율' : '문항') + '</small><b>' + (rr != null ? rr + '%' : r.questions.length + '개') + '</b></div><div><small>응답 방식</small><b>' + (r.survey.anonymous ? '익명' : '실명') + '</b></div></div></div>';
     if (H.length) h += '<div class="card"><h3>한눈에 보는 결과</h3><ul class="hl">' + H.map(function (x) { return '<li>' + (x.i + 1) + '. ' + esc(x.q) + '<br><b>' + esc(x.a) + '</b>' + (x.n ? ' · ' + esc(x.n) : '') + '</li>'; }).join('') + '</ul></div>';
@@ -205,12 +205,12 @@
   function drawDoc(r) {
     var d = new Date(Date.now() + 9 * 36e5), ds = d.getUTCFullYear() + '. ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + '.';
     var docNo = 'SV-' + String(r.survey.id).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) + '-' + d.getUTCFullYear() + two(d.getUTCMonth() + 1) + two(d.getUTCDate());
-    var H = highlights(r), rr = r.households ? pct(r.total, r.households) : null;
+    var H = highlights(r), rr = r.households && r.total <= r.households ? pct(r.total, r.households) : null;
     var foot = function () { return '<div class="pf"><span>' + esc(docNo) + '</span><span>아파트홈 · 설문 결과 보고서</span><span class="pn"></span></div>'; };
     var p1 = '<section class="page"><div class="pb"><header class="lh"><div class="brand"><i></i><div><b>(주)선라이즈컨설팅</b><small>아파트 커뮤니티 운영 · 아파트홈</small></div></div><div class="r">대구시 수성구 상록로16길 41<br>업무 전화 010-9465-0199</div></header>' +
       '<div class="tt"><span class="ym">' + esc(r.apt.name) + '</span><h1>설문 결과 보고서</h1><p class="sv">' + esc(r.survey.title) + '</p></div>' +
       '<table class="meta"><tr><th>문서번호</th><td>' + esc(docNo) + '</td><th>작성일</th><td>' + ds + '</td></tr><tr><th>설문 기간</th><td>' + fmt(r.survey.startAt) + ' ~ ' + fmt(r.survey.endAt) + '</td><th>상태</th><td>' + state(r) + ' · ' + (r.survey.anonymous ? '익명' : '실명') + ' 설문</td></tr></table>' +
-      '<div class="sum"><div><small>문항</small><b>' + r.questions.length + '<em>개</em></b></div><div class="big"><small>응답 인원</small><b>' + r.total + '<em>명</em></b></div><div><small>' + (rr != null ? '참여율 (가입 ' + r.households + '세대 기준)' : '응답 방식') + '</small><b>' + (rr != null ? rr + '<em>%</em>' : (r.survey.anonymous ? '익명' : '실명')) + '</b></div></div>' +
+      '<div class="sum"><div><small>문항</small><b>' + r.questions.length + '<em>개</em></b></div><div class="big"><small>응답 인원</small><b>' + r.total + '<em>명</em></b></div><div><small>' + (rr != null ? '참여율 (' + (r.hhBase || '가입') + ' ' + r.households + '세대 기준)' : '응답 방식') + '</small><b>' + (rr != null ? rr + '<em>%</em>' : (r.survey.anonymous ? '익명' : '실명')) + '</b></div></div>' +
       (r.survey.desc ? '<p class="desc">' + esc(r.survey.desc) + '</p>' : '') +
       (H.length ? '<h2>한눈에 보는 결과</h2><table class="hlt"><thead><tr><th style="width:34px">번호</th><th>질문</th><th>가장 많은 답</th><th class="r">인원</th></tr></thead><tbody>' + H.map(function (x) { return '<tr><td>' + (x.i + 1) + '</td><td>' + esc(x.q) + '</td><td><b>' + esc(x.a) + '</b></td><td class="r">' + esc(x.n) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
       (r.imported ? '<p class="desc">이전 시스템에서 받은 응답 ' + r.imported + '명이 합쳐져 있어요.</p>' : '') +
