@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="/assets/errlog.js?v=4"></script>
+<script src="/assets/inapp.js?v=4"></script>
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>수업 출석 | 아파트홈</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script src="/assets/keep.js?v=2"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#e8f4fc;color:#181a22;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:440px;background:#fff;border-radius:24px;padding:34px 22px 22px;text-align:center;box-shadow:0 10px 30px rgba(23,132,209,.12)}
+.ic{width:96px;height:96px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:52px;line-height:1}
+.ic.ok{background:#dcfae6;color:#067647}.ic.no{background:#fee4e2;color:#b42318}.ic.wait{background:#e1f1fc;color:#1784d1}
+h1{margin:0 0 10px;font-size:27px;letter-spacing:-.03em;word-break:keep-all}
+.prog{margin:0 0 6px;font-size:19px;font-weight:800;color:#0f1d33;word-break:keep-all}
+.sub{margin:0;color:#4b5263;font-size:16px;line-height:1.6;word-break:keep-all}
+.time{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:999px;background:#f0f8fe;color:#175cd3;font-weight:800;font-size:16px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:22px;border-radius:16px;border:0;background:#1784d1;color:#fff;font:inherit;font-size:18px;font-weight:800;text-decoration:none;cursor:pointer}
+.btn.ghost{background:#fff;color:#0f1d33;border:1.5px solid #c9d9ea;margin-top:10px;height:50px;font-size:16px}
+.spin{width:44px;height:44px;margin:10px auto 18px;border:4px solid #d3e6f4;border-top-color:#1784d1;border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.msg{margin:0 0 8px;font-size:18px;line-height:1.6;color:#2b2f3a;word-break:keep-all}.msg b{color:#0f1d33}
+.ad{margin:22px 0 0;padding-top:16px;border-top:1px solid #eef2f6}.ad iframe{display:block;width:100%;height:140px;border:0;border-radius:12px;overflow:hidden}.ad small{display:block;margin-top:6px;font-size:11px;color:#98a2b3;line-height:1.4}
+.btn.kk{background:#fee500;color:#191919}.btn.nv{background:#03c75a;color:#fff;margin-top:10px}
+.lnk{display:block;margin:14px auto 0;border:0;background:none;color:#7a8191;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.brand{margin-top:18px;color:#7a8191;font-size:13px}
+.door{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:#e6f6ee;color:#067647;font-size:19px;font-weight:800}.vp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px;width:100%}.vp button{min-height:54px;border-radius:14px;border:1.5px solid #c9d9ea;background:#fff;font:inherit;font-size:17px;font-weight:800;color:#1f3550;cursor:pointer}.vp button:last-child:nth-child(odd){grid-column:1/-1}.vp button.on{background:#1677d2;border-color:#1677d2;color:#fff}.vin{width:100%;height:54px;border-radius:14px;border:1.5px solid #c9d9ea;padding:0 14px;font:inherit;font-size:17px;margin:0 0 12px}.btn[disabled]{opacity:.5}
+</style>
+</head>
+<body>
+<main class="box" id="app"><div class="spin"></div><p class="sub">출석을 확인하는 중이에요…</p></main>
+<script src="/assets/config.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $app = document.getElementById('app');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const code = (location.pathname.split('/at/')[1] || new URLSearchParams(location.search).get('c') || '').replace(/[^A-Za-z0-9]/g, '');
+  const CFG = window.APTHOME_CONFIG || {};
+  const FN = (CFG.supabaseUrl || 'https://xkicsybvfksuknbdvrrn.supabase.co') + '/functions/v1/lite';
+  const sb = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce' } }) : null;
+  if (sb && window.AHKeep) AHKeep.bind(sb);
+  const home = '<a class="btn ghost" href="/#/home">아파트홈으로 가기</a>';
+  const show = (cls, icon, title, body) => { $app.innerHTML = `<div class="ic ${cls}">${icon}</div><h1>${title}</h1>${body}<p class="brand">아파트홈</p>`; };
+  async function run() {
+    if (code.length < 8) return show('no', '!', '출석 QR이 아니에요', '<p class="sub">강사님이 보여 주는 수업 출석 QR을 다시 찍어 주세요.</p>' + home);
+    let tk = '';
+    try {
+      let { data } = sb ? await sb.auth.getSession() : { data: null }; let s = data && data.session;
+      if (!s && sb && window.AHKeep) { const rr = await AHKeep.restore(sb); s = rr && rr.session; }
+      tk = s ? s.access_token : '';
+    } catch (e) {}
+    if (!tk) {
+      const go = () => { try { localStorage.setItem('apthome_after', '/at/' + code); } catch (e) {} location.href = '/#/start'; };
+      let inf = null; try { inf = await (await fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CFG.supabaseKey || '' }, body: JSON.stringify({ op: 'atInfo', code }) })).json(); } catch (e) {}
+      const apt = inf && inf.aptId ? inf.aptId : '';
+      if (apt) { try { localStorage.setItem('apthome_pick_apt', apt); } catch (e) {} }
+      const UA = navigator.userAgent || '', IN = /KAKAOTALK/i.test(UA) ? 'kakao' : /NAVER\(inapp/i.test(UA) ? 'naver' : '';
+      const inApp = (p) => { try { localStorage.setItem('apthome_after', '/at/' + code); } catch (e) {} location.href = '/?' + new URLSearchParams({ al: p, after: '/at/' + code, ...(apt ? { apt } : {}) }).toString(); };
+      // 카카오톡·네이버 앱 안에서 찍었으면: 이미 로그인돼 있으니 누를 것 없이 바로
+      if (IN) { show('wait', '⏳', '로그인하는 중이에요', '<p class="sub">잠시만 기다려 주세요. 끝나면 자동으로 출석돼요.</p>'); setTimeout(() => inApp(IN), 500); return; }
+      const IOS = /iPhone|iPad|iPod/i.test(UA), MOB = /Android|iPhone|iPad|iPod/i.test(UA);
+      // 2026-12-07: 카카오톡·네이버 앱 안 창으로 보내는 방식은 일부 휴대폰에서 빈 화면으로 멈춰서 껐어요.
+      //  지금 창에서 카카오·네이버 공식 로그인으로 바로 가고, 끝나면 이 출석 화면으로 돌아와요.
+      const openApp = (p) => { try { window.AH_TRACE && AH_TRACE('출석 QR에서 ' + (p === 'kakao' ? '카카오' : '네이버') + ' 로그인 누름'); } catch (e) {} return inApp(p); };
+      const openAppOld = (p) => {
+        if (!MOB) return go();
+        const target = location.origin + '/at/' + code;
+        let left = false; const hid = () => { if (document.hidden) left = true; };
+        document.addEventListener('visibilitychange', hid); window.addEventListener('pagehide', () => { left = true; }, { once: true });
+        location.href = p === 'kakao' ? 'kakaotalk://inappbrowser?url=' + encodeURIComponent(target) : 'naversearchapp://inappbrowser?url=' + encodeURIComponent(target) + '&target=new&version=6';
+        setTimeout(() => { document.removeEventListener('visibilitychange', hid); if (!left && !document.hidden) go(); }, IOS ? 4500 : 2200);
+      };
+      show('wait', '📱', '한 번만 누르면 돼요', `<p class="sub">${inf && inf.aptName ? `<b>${esc(inf.aptName)}</b> QR이에요.<br>` : ''}평소 쓰는 카카오톡이나 네이버로 들어가요. 아이디·비밀번호는 필요 없어요. 처음이면 그 자리에서 바로 가입돼요.</p>
+        <button class="btn kk" id="kk">💬 카카오톡으로 계속하기</button><button class="btn nv" id="nv">N 네이버로 계속하기</button><button class="lnk" id="other">다른 방법으로 로그인</button>`);
+      document.getElementById('kk').onclick = () => openApp('kakao');
+      document.getElementById('nv').onclick = () => openApp('naver');
+      document.getElementById('other').onclick = go;
+      return;
+    }
+    let j = null;
+    try {
+      const r = await fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG.supabaseKey || '' }, body: JSON.stringify({ op: 'selfAttend', code }) });
+      j = await r.json();
+      if (r.status === 401 || j.code === 'nouser' || j.code === 'login') {
+        try { localStorage.setItem('apthome_after', '/at/' + code); } catch (e) {}
+        try { const inf = await (await fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CFG.supabaseKey || '' }, body: JSON.stringify({ op: 'atInfo', code }) })).json(); if (inf && inf.aptId) localStorage.setItem('apthome_pick_apt', inf.aptId); } catch (e) {}
+        if (j.code === 'nouser') { let k2 = ''; try { k2 = ((await (await fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CFG.supabaseKey || '' }, body: JSON.stringify({ op: 'atInfo', code }) })).json()) || {}).kind || ''; } catch (e) {}
+          if (k2 === 'entry' || k2 === 'gate') { show('wait', '🏠', '어떻게 오셨어요?', '<p class="sub">이 단지 입주민이면 가입하고, 잠깐 들르신 분이면 방문객으로 들어가요.</p><a class="btn" href="/#/home">입주민이에요 (가입하기)</a><button class="btn ghost" id="asV" type="button">방문객이에요</button>'); document.getElementById('asV').onclick = () => visitor({ reason: '아파트홈 가입 없이 방문 등록할 수 있어요' }, tk, true); return; } }
+        const to = j.code === 'nouser' ? '/#/home' : '/#/start';
+        show('wait', '📝', '가입하고 바로 출석할게요', '<p class="sub">이름과 동·호수만 적으면 가입이 끝나요. 끝나면 자동으로 출석·입장까지 돼요.</p><a class="btn" href="' + to + '">가입하기</a>');
+        setTimeout(() => { location.href = to; }, 1500); return;
+      }
+    } catch (e) { return show('no', '!', '인터넷 연결을 확인해 주세요', '<p class="sub">와이파이나 데이터를 켠 뒤 다시 찍어 주세요.</p><button class="btn" onclick="location.reload()">다시 시도</button>'); }
+    if (j && j.ok) {
+      const d = new Date(), md = `${d.getMonth() + 1}월 ${d.getDate()}일`;
+      if (j.entry) return show('ok', j.type === '퇴장' ? '👋' : '✓', j.type === '퇴장' ? '퇴장했어요' : '입장 완료!', `${j.opened ? '<p class="door">🚪 문이 열렸어요. 들어가세요</p>' : ''}<p class="msg">${j.name ? `<b>${esc(j.name)}</b>님, ` : ''}<b>${esc(j.apt || '')}</b> 커뮤니티센터 ${j.type === '퇴장' ? '퇴장이 기록됐어요.' : '입장이 확인됐어요.'}</p><span class="time">${md} ${esc(j.time || '')} ${esc(j.type || '')}</span><p class="sub" style="margin-top:10px">나가실 때 한 번 더 찍으면 퇴장으로 기록돼요.</p><button class="btn" onclick="location.href='/#/home'">확인</button>
+        <section class="ad"><iframe src="/ad.html" title="쿠팡 추천 상품" scrolling="no" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><small>이 영역은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></section>`);
+      const who = j.name ? `<b>${esc(j.name)}</b>님, ` : '';
+      const tch = j.teacher ? `<b>${esc(j.teacher)}</b> 강사님 ` : '';
+      return show('ok', '✓', j.already ? '오늘은 이미 출석했어요' : '출석 완료!', `<p class="msg">${who}${tch}<b>${esc(j.prog)}</b> ${j.already ? '출석은 오늘 이미 되어 있어요.' : '출석 체크가 완료되었어요.'}</p>${j.schedule ? `<p class="sub">${esc(j.schedule)}</p>` : ''}<span class="time">${md} ${esc(j.time || '')} 출석</span><button class="btn" onclick="location.href='/#/home'">확인</button>
+        <section class="ad"><iframe src="/ad.html" title="쿠팡 추천 상품" scrolling="no" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><small>이 영역은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></section>`);
+    }
+    if (j && j.visitor) return visitor(j, tk);
+    show('no', '!', '출석하지 못했어요', `${j && j.prog ? `<p class="prog">${esc(j.prog)}</p>` : ''}<p class="sub">${esc((j && (j.reason || j.error)) || '잠시 뒤 다시 찍어 주세요')}</p><a class="btn" href="/#/ask">문의하기</a>${home}`);
+  }
+  // 이 단지 회원이 아닌 분: 방문객으로 등록하면 관리자가 확인하고 들여보내요
+  function visitor(j, tk, guest) {
+    const P = ['지인·가족 방문', '수업 체험', '시설 점검·공사', '택배·배달', '기타'];
+    show('wait', '🙋', '방문객으로 들어갈까요?', `<p class="sub">${esc(j.reason || '이 단지 회원이 아니에요')}.<br>방문 목적을 고르면 관리자에게 바로 알려 드려요.</p>
+      <div class="vp" id="vp">${P.map((x) => `<button type="button" data-p="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      ${guest ? '<input class="vin" id="vn" maxlength="20" placeholder="이름" autocomplete="name"><input class="vin" id="vph" maxlength="13" inputmode="tel" placeholder="휴대폰 번호" autocomplete="tel">' : ''}<input class="vin" id="vt" maxlength="30" placeholder="찾아가는 곳 (예: 102동 1203호)">
+      <button class="btn" id="vgo" disabled>방문 알리기</button>${j.pending ? '<p class="sub" style="margin-top:10px">입주민 가입 승인을 기다리는 중이면, 승인된 뒤에는 바로 들어갈 수 있어요.</p>' : ''}${home}`);
+    let pick = '';
+    document.querySelectorAll('#vp [data-p]').forEach((b) => b.onclick = () => { pick = b.dataset.p; document.querySelectorAll('#vp [data-p]').forEach((x) => x.classList.toggle('on', x === b)); document.getElementById('vgo').disabled = false; });
+    document.getElementById('vgo').onclick = async () => {
+      const g = document.getElementById('vgo'); g.disabled = true; g.textContent = '알리는 중…';
+      let r = null; try { r = await (await fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG.supabaseKey || '' }, body: JSON.stringify({ op: 'visit', code, purpose: pick, target: document.getElementById('vt').value, ...(guest ? { name: (document.getElementById('vn') || {}).value || '', phone: (document.getElementById('vph') || {}).value || '' } : {}) }) })).json(); } catch (e) {}
+      if (!r || !r.ok) { g.disabled = false; g.textContent = '방문 알리기'; return alert((r && r.error) || '알리지 못했어요. 다시 눌러 주세요'); }
+      show('wait', '⏳', '관리자 확인을 기다리는 중이에요', '<p class="sub">관리자가 확인하면 이 화면에 바로 알려 드려요. 화면을 켜 둔 채 잠시만 기다려 주세요.</p>' + home);
+      let n = 0;
+      const poll = async () => {
+        n++; let st = null;
+        try { st = await (await fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG.supabaseKey || '' }, body: JSON.stringify({ op: 'visitStatus', id: r.id, ...(guest ? { name: 'g', phone: '0' } : {}) }) })).json(); } catch (e) {}
+        if (st && st.status === 'ok') return show('ok', '✓', '들어가세요', '<p class="msg">관리자가 방문을 확인했어요.</p>' + home);
+        if (st && st.status === 'no') return show('no', '!', '방문이 승인되지 않았어요', '<p class="sub">관리사무소에 문의해 주세요.</p>' + home);
+        if (n < 100) setTimeout(poll, 3000);
+      };
+      setTimeout(poll, 3000);
+    };
+  }
+  run();
+})();
+</script>
+</body>
+</html>
