@@ -34,7 +34,7 @@
     });
     if (/^#\/start/.test(location.hash) && !document.querySelector('.join-tag')) {
       var s = document.querySelector('.auth-card .go-steps');
-      if (s) s.insertAdjacentHTML('afterend', j.inv ? '<div class="join-tag"><b>강사 전용 가입 링크</b><small>카카오나 네이버로 로그인하면 이름과 단지, 미리 받은 강사 정보가 채워져 있어요. 내용을 확인하고 내 휴대폰 번호만 맞는지 본 뒤 가입을 누르면 바로 강사로 승인돼요.</small></div>' : '<div class="join-tag"><b>GX·PT 강사 가입</b><small>로그인하면 강사와 이 단지가 미리 골라져 있어요. 여러 단지에서 수업하시면 다음 화면에서 더 고를 수 있어요.</small></div>');
+      if (s) s.insertAdjacentHTML('afterend', j.inv ? '<div class="join-tag"><b>' + (j.name ? String(j.name).replace(/[<>&"']/g, '') + ' 강사님 ' : '강사 ') + '전용 가입 링크</b><small>카카오나 네이버로 로그인하면 이름과 단지, 미리 받은 강사 정보가 채워져 있어요. 내용을 확인하고 내 휴대폰 번호만 맞는지 본 뒤 가입을 누르면 바로 강사로 승인돼요.</small></div>' : '<div class="join-tag"><b>GX·PT 강사 가입</b><small>로그인하면 강사와 이 단지가 미리 골라져 있어요. 여러 단지에서 수업하시면 다음 화면에서 더 고를 수 있어요.</small></div>');
     }
     if (!window.App || !App.me) {
       var pk = document.querySelector('.auth-card .apt-pick');
