@@ -1252,7 +1252,7 @@ Deno.serve(async (req) => {
         const terms = { start: String(b.start), end: String(b.end), work: clean(b.work, 120) || "헬스·필라테스 개인 레슨(PT)과 체험(OT) 수업", place: clean(b.place, 80) || `${apNm.get(ap) || ""} 커뮤니티센터`, payType, payAmt, payRate, payDay, special: clean(b.special, 1500) };
         const ABC = "abcdefghijkmnpqrstuvwxyz23456789"; const id = "ct_" + Array.from(crypto.getRandomValues(new Uint8Array(10))).map((n) => ABC[n % ABC.length]).join("");
         const D = { id, tv: 1, aptId: ap, aptName: apNm.get(ap) || "", tid: T ? T.id : "", tname: nm, accName: T ? clean(T.data?.name, 20) : "", tphone: ph, inv, terms, sealHash, status: "sent", createdAt: now, by: u.id, byName: clean(U.name, 20) };
-        const { error } = await sb.from("records").insert({ col: "contracts", id, apt_id: ap, user_id: T ? T.id : null, data: D });
+        const { error } = await sb.from("records").insert({ col: "contracts", id, apt_id: null, user_id: T ? T.id : null, data: D }); // 단지 관리자가 직접 읽지 못하게 단지 칸은 비워 둬요
         if (error) return json({ error: "계약서를 저장하지 못했어요. 잠시 뒤 다시 해 주세요" }, 500);
         if (T) await addNotis([T.id], `강사 계약서가 도착했어요(${apNm.get(ap) || ""}). 서명해야 앱을 계속 쓸 수 있어요`, `/contract?id=${id}`);
         return json({ ok: true, id, link: `https://apt-home.co.kr/contract?id=${id}`, matched: T ? { name: clean(T.data?.name, 20), role: T.data?.role } : null, invLink });
