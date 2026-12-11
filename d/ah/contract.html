@@ -40,6 +40,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two input{min-width:0;max-width:100%}
 .seg{display:flex;gap:6px;margin-top:6px}.seg button{flex:1;min-height:46px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15px}.seg button.on{border-color:var(--pri);background:var(--pri-soft);color:#0f5fae}
 .stp h3{margin:0 0 12px;font-size:18px}.stp h3 em{font-style:normal;color:var(--blue,#1677d2);margin-right:6px}.stp .hint{margin:-2px 0 0;color:var(--faint);font-size:14px;word-break:keep-all}.more summary{font-weight:800;font-size:16px;cursor:pointer;list-style:none;padding:2px 0}.more summary::-webkit-details-marker{display:none}.more[open] summary{margin-bottom:12px}.more summary small{color:var(--faint);font-weight:700}
+.sum .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 12px;font-size:15.5px}.sum .kv span{color:var(--sub);font-weight:700}.sum .kv b{word-break:keep-all}.how2{margin:0 0 12px;padding-left:20px;color:var(--sub);font-size:15px;line-height:1.7}.sum .hint{color:var(--faint);font-size:14px}
 .warn{background:var(--amber-soft);border:1px solid #f3d27a;color:#6b4a0b;border-radius:14px;padding:12px 14px;font-size:14.5px;margin:0 0 12px}
 .empty{text-align:center;color:var(--faint);padding:26px 10px}
 /* 계약서 본문 */
@@ -244,7 +245,10 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     C = j.c; SEAL = j.seal || ''; const mine = C.tid === j.me, canSign = mine && C.status === 'sent';
     const st = C.status === 'signed' ? '서명 완료' : C.status === 'cancelled' ? '취소된 계약서' : '서명 기다리는 중';
     $app.innerHTML = head(mine ? '내 계약서' : C.tname + ' 강사 계약서', C.aptName + ' · ' + st) +
-      (j.manage && !C.tid && C.status === 'sent' ? `<div class="warn noprint" style="word-break:break-all">아직 강사님이 이 번호로 가입하지 않았어요. 가입 링크: <b>https://apt-home.co.kr/j/${esc(C.inv || '')}</b><br>가입하면 이 계약서가 자동으로 연결돼요.</div>` : '') + (canSign ? `<div class="box noprint"><h2>계약서를 끝까지 읽어 주세요</h2><p>아래 내용을 읽고 맨 아래에서 동의하고 서명하면 계약이 맺어져요. 궁금한 점은 서명 전에 운영사(010-9465-0199)에 물어봐 주세요.</p></div>` : '') +
+      (j.manage && !C.tid && C.status === 'sent' ? `<div class="warn noprint" style="word-break:break-all">아직 강사님이 이 번호로 가입하지 않았어요. 가입 링크: <b>https://apt-home.co.kr/j/${esc(C.inv || '')}</b><br>가입하면 이 계약서가 자동으로 연결돼요.</div>` : '') + (canSign ? `<div class="box noprint sum"><h2>${esc(C.tname)} 강사님, 계약서가 도착했어요</h2>
+        <div class="kv"><span>기간</span><b>${esc(C.terms.start)} ~ ${esc(C.terms.end)}</b><span>강사료</span><b>${esc(payText(C.terms))}</b><span>받는 날</span><b>매달 ${esc(String(C.terms.payDay))}일</b></div>
+        <ol class="how2"><li>아래 계약서를 읽어 주세요</li><li>맨 아래에서 생년월일·주소를 넣고 손가락으로 서명</li><li><b>동의하고 서명 제출</b>을 누르면 끝</li></ol>
+        <button class="go" id="toSign">서명하러 바로 가기 ↓</button><p class="hint" style="margin:8px 0 0">궁금한 점은 서명 전에 운영사(010-9465-0199)에 물어봐 주세요.</p></div>` : '') +
       docHtml(C) +
       (canSign ? `<div class="box f noprint" id="signBox"><h2>서명하기</h2>
           <div class="two"><label>생년월일 <small>(예: 900814)</small><input id="sB" inputmode="numeric" maxlength="6" placeholder="6자리"></label><label>휴대폰<input value="${esc(C.tphone || '')}" disabled></label></div>
@@ -255,7 +259,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
           <label class="chk"><input type="checkbox" id="agr"><span>위 계약서 내용을 모두 읽었고, 이 내용에 동의하여 서명합니다.</span></label>
           <button class="go" id="doSign">동의하고 서명 제출</button></div>` : '') +
       `<div class="noprint">${C.status === 'signed' ? '<button class="go" id="pdf">PDF로 저장·인쇄</button>' : ''}${j.manage && C.status === 'sent' ? '<button class="go rd" id="cancel">이 계약서 취소하기</button>' : ''}<a class="go gh" href="/contract" id="toList">계약서 목록</a></div>`;
-    bindTop(); window.scrollTo(0, 0);
+    bindTop(); window.scrollTo(0, 0); const ts = document.getElementById('toSign'); if (ts) ts.onclick = () => { const sb = document.getElementById('signBox'); if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     const pdf = document.getElementById('pdf'); if (pdf) pdf.onclick = () => { document.title = `강사계약서_${C.tname}_${(C.signedAt || '').slice(0, 10)}`; window.print(); };
     const tl = document.getElementById('toList'); tl.onclick = (e) => { e.preventDefault(); history.pushState(null, '', '/contract'); loadList(); };
     const cc = document.getElementById('cancel'); if (cc) cc.onclick = async () => { if (!confirm('이 계약서를 취소할까요? 강사님은 더 이상 서명할 수 없어요.')) return; const r = await call({ op: 'ctCancel', id }); if (r.error) return toast(r.error); toast('계약서를 취소했어요'); openC(id); };

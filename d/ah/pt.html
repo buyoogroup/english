@@ -43,6 +43,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
 .note{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--amber-soft);border:1.5px solid #fcd9a4;color:#7c2d12;font-size:15px;line-height:1.5;word-break:keep-all}.note b{color:#9a3412}.note a{font-weight:800;color:#9a3412}
 .help{margin:0 0 12px;color:var(--sub);font-size:14.5px;line-height:1.55;word-break:keep-all}
 /* 강사 고르기 */
+.kds{display:flex;gap:8px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}.kds button{flex:none;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:16px}.kds button.on{background:#5b3fd6;border-color:#5b3fd6;color:#fff}.part{margin:14px 2px 8px;font-weight:800;color:var(--sub);font-size:15px}
 .trs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 10px;padding:2px 16px 4px;scrollbar-width:none}.trs::-webkit-scrollbar{display:none}
 .trs button{flex:none;display:flex;align-items:center;gap:8px;height:50px;padding:0 14px 0 6px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15.5px}
 .trs button.all{padding:0 16px}.trs button.on{border-color:#6d4fe0;background:#f1ecff;color:#3b1fa8}
@@ -158,7 +159,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
   const avatar = (t) => `<span class="av">${t && t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy">` : esc(initial(t && t.name))}</span>`;
   const seats = (n, c) => c > 6 ? `<span class="seat" style="font-weight:800;font-size:13px">${n}/${c}명</span>` : `<span class="seat">${Array.from({ length: c }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span>`;
   const Q = new URLSearchParams(location.search);
-  let D = null, TAB = '', DAY = '', TR = '', APT = Q.get('apt') || '', MON = '', VIEW = '';
+  let D = null, TAB = '', DAY = '', TR = '', KD = '', APT = Q.get('apt') || '', MON = '', VIEW = '';
   let F = null; // 시간 열기 입력
 
   async function token() { if (!sb) return ''; const { data } = await sb.auth.getSession(); return data && data.session ? data.session.access_token : ''; }
@@ -192,10 +193,13 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
   }
 
   // ───────── 회원: 예약하기 ─────────
-  const visibleSlots = () => D.slots.filter((s) => s.status === 'open' && startMs(s) > Date.now() && (!TR || s.tid === TR));
+  const openSlots = () => D.slots.filter((s) => s.status === 'open' && startMs(s) > Date.now());
+  const visibleSlots = () => openSlots().filter((s) => (!TR || s.tid === TR) && (!KD || s.kind === KD));
   function memberBook() {
     const L = visibleSlots();
-    const trWith = D.trainers.filter((t) => D.slots.some((s) => s.tid === t.id && s.status === 'open' && startMs(s) > Date.now()));
+    const kinds = [...new Set(openSlots().map((s) => s.kind))];
+    if (KD && !kinds.includes(KD)) KD = '';
+    const trWith = D.trainers.filter((t) => openSlots().some((s) => s.tid === t.id && (!KD || s.kind === KD)));
     const days = Array.from({ length: 28 }, (_, i) => kDay(i));
     const cnt = (d) => L.filter((s) => s.date === d && (s.n < s.cap || s.mine)).length;
     if (!days.includes(DAY)) DAY = days[0];
@@ -214,10 +218,11 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
         <div class="ac">${act}</div></div>`;
     };
     return `${!D.me.phoneOk ? `<div class="note">예약하려면 <b>내 정보에 휴대폰 번호</b>가 있어야 해요. <a href="/#/me">내 정보에서 넣기 ›</a></div>` : ''}
+      ${kinds.length > 1 ? `<div class="kds"><button class="${KD ? '' : 'on'}" data-kd="">전체 수업</button>${kinds.map((k) => `<button class="${KD === k ? 'on' : ''}" data-kd="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}
       ${trWith.length > 1 ? `<div class="trs"><button class="all ${TR ? '' : 'on'}" data-tr="">전체 강사</button>${trWith.map((t) => `<button class="${TR === t.id ? 'on' : ''}" data-tr="${esc(t.id)}">${avatar(t)}${esc(t.name)}</button>`).join('')}</div>` : ''}
       <div class="days" id="days">${days.map((d, i) => { const n = cnt(d), w = wdOf(d); return `<button class="${d === DAY ? 'on' : ''} ${i === 0 ? 'td' : ''} ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''} ${n ? '' : 'none'}" data-day="${d}"><small>${d === kDay(0) ? '오늘' : WD[w]}</small><b>${Number(d.slice(8, 10))}</b><i>${n ? n + '개' : '-'}</i></button>`; }).join('')}</div>
       <div class="dayh"><h2>${dl(DAY)}</h2><small>${dayL.length ? `열린 시간 ${dayL.length}개` : ''}</small></div>
-      ${dayL.length ? dayL.map(card).join('') : `<div class="empty"><b>이날은 열린 시간이 없어요</b>${L.length ? '위에서 숫자가 있는 날을 눌러 보세요' : '강사님이 시간을 열면 여기에 나와요'}</div>`}
+      ${dayL.length ? [['오전', (s) => s.start < '12:00'], ['오후', (s) => s.start >= '12:00' && s.start < '18:00'], ['저녁', (s) => s.start >= '18:00']].map(([h, f]) => { const g = dayL.filter(f); return g.length ? `<div class="part">${h}</div>` + g.map(card).join('') : ''; }).join('') : `<div class="empty"><b>이날은 열린 시간이 없어요</b>${L.length ? '위에서 숫자가 있는 날을 눌러 보세요' : '강사님이 시간을 열면 여기에 나와요'}</div>`}
       <p class="help" style="margin-top:14px">· 예약은 수업 <b>${D.cutH}시간 전</b>까지 이 화면에서 직접 취소할 수 있어요. 그 뒤에는 강사님께 전화로 알려 주세요.<br>· 자리가 다 찼으면 <b>대기하기</b>를 눌러 두세요. 취소가 나오면 순서대로 자동 예약되고 알림이 가요.</p>`;
   }
   // ───────── 회원: 내 예약 ─────────
@@ -392,6 +397,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     $('[data-tab]').forEach((b) => b.onclick = () => { TAB = b.dataset.tab; render(); window.scrollTo(0, 0); });
     $('[data-day]').forEach((b) => b.onclick = () => { DAY = b.dataset.day; render(); });
     $('[data-tr]').forEach((b) => b.onclick = () => { TR = b.dataset.tr; render(); });
+    $('[data-kd]').forEach((b) => b.onclick = () => { KD = b.dataset.kd; TR = ''; render(); });
     $('[data-book]').forEach((b) => b.onclick = () => askBook(b.dataset.book, false));
     $('[data-wait]').forEach((b) => b.onclick = () => askBook(b.dataset.wait, true));
     $('[data-cancel]').forEach((b) => b.onclick = () => askCancel(b.dataset.cancel));
