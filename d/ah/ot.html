@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="/assets/errlog.js?v=5"></script>
+<script src="/assets/inapp.js?v=4"></script>
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>아파트홈 체험 회원 관리</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#f2f6fb;--line:#dde6f0;--text:#151a22;--sub:#4b5263;--faint:#7a8191;--pri:#1677d2;--pri-soft:#e6f1fc;--green:#0f9f6e;--green-soft:#e3f6ee;--amber:#b45309;--amber-soft:#fff4e0;--red:#dc2626;--red-soft:#fdecec;--vio:#6d4fe0;--vio-soft:#f0ecff;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 110px}
+.top{display:flex;align-items:center;gap:12px;padding:20px 0 12px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#1677d2,#0f5fae);display:grid;place-items:center;color:#fff;flex:none;font-size:22px}
+.top .grow{flex:1;min-width:0}.top small{display:block;font-size:13.5px;color:var(--pri);font-weight:800}.top h1{margin:0;font-size:22px;line-height:1.25;letter-spacing:-.03em;word-break:keep-all}
+.ref,.home{flex:none;height:42px;min-width:42px;padding:0 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.sel{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.sel b{flex:none;font-size:14px;color:var(--sub)}.sel select{flex:1;height:40px;border:0;background:transparent;font-size:16.5px;font-weight:800}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;margin:0 -16px 14px;padding:8px 16px;background:rgba(242,246,251,.96);backdrop-filter:blur(6px)}
+.tabs button{flex:1;min-height:50px;border-radius:14px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:16px}
+.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg{display:flex;gap:6px;margin:0 0 12px}.seg button{flex:1;min-height:46px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15.5px}.seg button.on{border-color:var(--pri);background:var(--pri-soft);color:#0f5fae}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 12px}
+.box h2{margin:0 0 6px;font-size:18.5px;letter-spacing:-.02em}.box p{margin:0 0 6px;color:var(--sub)}
+.hint{font-size:14px;color:var(--faint);margin:4px 0 0}
+.go{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:17px;text-decoration:none;width:100%;margin-top:12px}
+.go.sm{min-height:46px;font-size:15.5px;margin-top:8px}.go.gh{background:#fff;color:var(--text);border:1.5px solid var(--line)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}.kpi b{display:block;font-size:22px;letter-spacing:-.03em}.kpi small{font-size:13px;color:var(--sub);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15px}
+.chip.on{border-color:var(--pri);background:var(--pri-soft);color:#0f5fae}
+.chip input{width:18px;height:18px;margin:0}
+.seg2{display:flex;gap:8px;margin:0 0 12px}.seg2 button{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:17px}.seg2 button.on{background:#5b3fd6;border-color:#5b3fd6;color:#fff}.seg2.one button{flex:none;padding:0 18px;cursor:default}
+.tt-days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}.tt-days button{flex:none;width:56px;min-height:72px;border-radius:14px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.tt-days small{font-size:12.5px;color:var(--sub)}.tt-days b{font-size:19px}.tt-days i{font-style:normal;font-size:11.5px;color:#5b3fd6;font-weight:800;min-height:14px}.tt-days .sun small{color:#d33}.tt-days .sat small{color:#1d5fbf}.tt-days button.on{background:#5b3fd6;border-color:#5b3fd6;color:#fff}.tt-days button.on small,.tt-days button.on i{color:#e9e3ff}
+.tt-grid{display:grid;gap:8px;grid-template-columns:1fr}@media(min-width:700px){.tt-grid{grid-template-columns:1fr 1fr}}
+.tt-slot{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tt-slot.full{background:#f6f7f9}.tt-slot.past{opacity:.55}
+.tt-h{display:flex;align-items:center;gap:8px;width:100%}.tt-h b{font-size:16.5px}.tt-h span{margin-left:auto;font-size:13.5px;font-weight:800}.tt-h .ok{color:#16794a}.tt-h .no{color:#98a2b3}
+.tt-m{border:0;border-radius:99px;background:#efeaff;color:#3d2a9e;font-weight:800;font-size:14.5px;padding:7px 12px}.tt-m small{color:#6b5fb5;font-weight:700}.tt-m i{font-style:normal;color:#16794a;font-size:12.5px}.tt-m i.x{color:#d33}
+.tt-add{border:1.5px dashed #b9b0ee;background:#fff;color:#5b3fd6;font-weight:800;border-radius:99px;padding:7px 12px;font-size:14.5px}
+.sh-times.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sh-times.slots button{display:flex;flex-direction:column;align-items:center;gap:1px}.sh-times.slots small{font-size:11.5px;color:var(--faint);font-weight:700}.sh-times.slots button.on small{color:#e9e3ff}.sh-times.slots button:disabled{opacity:.45}
+.sh-pick .sh-l{margin:10px 0 4px}
+.pickrow{cursor:pointer}.pickrow .h{align-items:flex-start}.pickrow .ck{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid #c4cad6;display:grid;place-items:center;font-weight:900;color:#fff;margin:2px 10px 0 0}.pickrow.sel{border-color:var(--pri,#1677d2);background:#f3f8ff}.pickrow.sel .ck{background:var(--pri,#1677d2);border-color:var(--pri,#1677d2)}
+.selbar-top{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.bg.sm,.bp.sm{min-height:42px;padding:0 16px;font-size:15px;width:auto;border-radius:12px;font-weight:800}.selbar .bp{min-height:52px;border-radius:14px;font-weight:800;font-size:17px;padding:0 20px}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;max-width:720px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}.selbar span{flex:1;font-size:16px}.selbar .bp{width:auto;min-width:150px}
+.unas{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sd-h .chg{margin-left:auto;font-size:13.5px;font-weight:800;color:var(--pri,#1677d2);background:none;border:0;padding:4px 6px}
+.sh-pick button{display:flex;flex-direction:column;justify-content:center}.sh-pick button small{display:block;font-size:13px;color:var(--faint);font-weight:700}.sh-pick button.un{color:var(--red,#d33)}
+.row{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px}
+.row .h{display:flex;align-items:flex-start;gap:10px}.row .h .g{flex:1;min-width:0}
+.row .nm{font-size:18px;font-weight:800;letter-spacing:-.02em}.row .nm small{font-size:14px;color:var(--faint);font-weight:700;margin-left:6px}
+.row .meta{font-size:14px;color:var(--sub);margin-top:2px}
+.tel{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--green);color:#fff;font-weight:800;text-decoration:none;font-size:15.5px}
+.st{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:800;background:#eef1f5;color:var(--sub);margin:6px 6px 0 0}
+.st.b{background:var(--pri-soft);color:#0f5fae}.st.g{background:var(--green-soft);color:#067a52}.st.a{background:var(--amber-soft);color:var(--amber)}.st.r{background:var(--red-soft);color:var(--red)}.st.v{background:var(--vio-soft);color:var(--vio)}
+.side{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.side .lb{font-size:13.5px;font-weight:800;color:var(--faint);margin-bottom:4px}
+.asg{display:flex;gap:8px;align-items:center;margin-top:8px}.asg b{flex:none;font-size:14.5px;width:68px;color:var(--sub)}.asg select{flex:1;height:44px;border-radius:11px;border:1.5px solid var(--line);background:#fff;padding:0 10px;font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.acts button{min-height:48px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15px;line-height:1.2}
+.acts button.on{border-color:var(--pri);background:var(--pri-soft);color:#0f5fae}
+.acts.res button.on{border-color:var(--green);background:var(--green-soft);color:#067a52}
+.fl{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.fl input,.fl textarea{flex:1;min-height:46px;border-radius:11px;border:1.5px solid var(--line);padding:8px 10px;background:#fff;font-size:16px}
+.fl textarea{min-height:64px;resize:vertical;width:100%}
+.wh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.wh[hidden]{display:none}.wh input{min-height:48px;border-radius:11px;border:1.5px solid var(--line);padding:6px 8px;background:#fff;font-size:16px;width:100%}.wh .save{grid-column:1/-1;min-height:48px}
+.save{min-height:46px;padding:0 18px;border-radius:12px;background:var(--pri);color:#fff;font-weight:800}
+.log{margin-top:8px;font-size:13px;color:var(--faint)}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border-radius:14px;overflow:hidden}
+table.t th,table.t td{white-space:nowrap;padding:10px 7px;text-align:center;border-bottom:1px solid var(--line)}table.t th{background:#f7f9fc;font-size:13px;color:var(--sub)}
+table.t td:first-child,table.t th:first-child{text-align:left;padding-left:12px}
+table.t tr.sum td{font-weight:800;background:#f7f9fc}
+.empty{text-align:center;color:var(--faint);padding:26px 10px}
+.tcard{background:#fff8e6;border:1.5px solid #f3d27a;border-radius:16px;padding:16px;margin:0 0 12px}.tcard b{font-size:17px}.tcard p{margin:6px 0 0;color:#5c4a12;font-size:15px}
+.sd-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.sd-h b{font-size:15px;color:var(--pri)}.sd-h span{font-size:14px;color:var(--sub);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;list-style:none;margin:0 0 10px;padding:0}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:13px;color:#98a2b3}.steps li::before{content:'';display:block;width:100%;height:5px;border-radius:9px;background:#e4e7ec;margin-bottom:4px}
+.steps li.ok{color:var(--green)}.steps li.ok::before{background:var(--green)}.steps li.now{color:var(--pri)}.steps li.now::before{background:var(--pri)}.steps small{font-size:12px;font-weight:700}
+.nx{font-size:17.5px;font-weight:800;margin:2px 0 10px;letter-spacing:-.02em}.nx.g{color:#067a52}.nx.x{color:var(--faint)}
+.nb{display:flex;flex-wrap:wrap;gap:8px}.nb button{flex:1 1 30%;min-height:52px;border-radius:14px;font-weight:800;font-size:16px}
+.bp{background:var(--pri);color:#fff}.bg{background:#fff;border:1.5px solid var(--line);color:var(--text)}
+.memo-l{display:block;width:100%;text-align:left;margin-top:8px;padding:8px 2px;color:var(--sub);font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-dim{position:fixed;inset:0;z-index:300;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center}
+.sh{width:100%;max-width:560px;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+.sh h3{margin:0 0 6px;font-size:20px}.sh-p{margin:0 0 12px;color:var(--sub)}.sh-l{font-weight:800;font-size:14px;color:var(--sub);margin:10px 0 6px}
+.sh-pick{display:grid;gap:8px}.sh-pick button{min-height:58px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:17px;text-align:left;padding:0 16px}
+.sh-days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.sh-days button{flex:none;width:52px;min-height:58px;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.sh-days small{font-size:12px;color:var(--faint);font-weight:700}.sh-days b{font-size:18px}
+.sh-times{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sh-times button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:15px}
+.sh-days button.on,.sh-times button.on{border-color:var(--pri);background:var(--pri);color:#fff}.sh-days button.on small{color:#e6f1fc}
+.sh-own{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;color:var(--sub)}.sh-own input{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;font-size:16px}
+.sh-ta,.sh-in,.sh-q{width:100%;min-height:52px;border-radius:12px;border:1.5px solid var(--line);padding:10px 12px;font-size:17px}.sh-ta{min-height:110px}
+.sh-b{display:grid;gap:8px;margin-top:14px}.sh-b button{min-height:54px;border-radius:14px;font-weight:800;font-size:17px}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.hero div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center}.hero b{display:block;font-size:28px;letter-spacing:-.03em;color:var(--pri)}.hero small{font-size:13.5px;color:var(--sub);font-weight:800}
+.how{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--pri-soft);color:#1d3a6b;font-size:15px;line-height:1.6}.how small{color:#475467}
+.link-row{display:block;text-align:center;padding:16px;color:var(--sub);font-weight:700;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);max-width:92vw;background:#10263a;color:#fff;padding:13px 18px;border-radius:13px;font-size:15.5px;z-index:200;opacity:0;transition:.2s;pointer-events:none;text-align:center;word-break:keep-all}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="box"><p>불러오는 중…</p></div></div>
+<div class="toast" id="toast"></div>
+<script src="/assets/config.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+/* 체험 회원 관리: 관리자는 체험 신청자를 헬스·필라테스 강사에게 나눠 주고 진행 현황을 봐요. 강사는 내 회원에게 연락하고 체험 날짜·결과를 남겨요 */
+(function () {
+  const CFG = window.APTHOME_CONFIG || {};
+  const sb = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce' } }) : null;
+  const $app = document.getElementById('app');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600); };
+  const WD = '일월화수목금토';
+  const whenTxt = (w) => { if (!w) return ''; const d = new Date(w.slice(0, 10) + 'T00:00:00Z'); const h = Number(w.slice(11, 13)), m = w.slice(14, 16); return `${Number(w.slice(5, 7))}/${Number(w.slice(8, 10))}(${WD[d.getUTCDay()]}) ${h < 12 ? '오전' : '오후'} ${(h % 12) || 12}시${m === '00' ? '' : ' ' + Number(m) + '분'}`; };
+  const won = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
+  const ST = { '': ['연락 전', ''], called: ['통화함', 'b'], miss: ['안 받음', 'a'], booked: ['체험 예약', 'v'], done: ['체험 완료', 'g'], noshow: ['안 옴', 'r'], drop: ['체험 안 함', 'r'] };
+  const RES = { reg: ['등록', 'g'], think: ['고민 중', 'a'], no: ['등록 안 함', 'r'] };
+  const KN = { h: '헬스', p: '필라테스' };
+  const Q = new URLSearchParams(location.search);
+  let D = null, TAB = Q.get('tab') || '', KIND = 'h', FIL = null, PROG = Q.get('p') || '', OPEN = '', PICK = null, SEL = new Set(), AF = null, TTK = '', TTD = '';
+
+  async function token() { if (!sb) return ''; const { data } = await sb.auth.getSession(); return data && data.session ? data.session.access_token : ''; }
+  async function call(body) {
+    const tk = await token(); if (!tk) return { code: 'login' };
+    let r; try { r = await fetch(CFG.supabaseUrl + '/functions/v1/lite', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG.supabaseKey }, body: JSON.stringify(body) }); } catch (e) { return { error: '인터넷 연결을 확인해 주세요', net: true }; }
+    const j = await r.json().catch(() => ({})); if (!r.ok && !j.error && !j.code) j.error = '처리하지 못했어요';
+    if (j.error && !['login', 'needTel', 'nouser'].includes(j.code) && window.AH_ERR) AH_ERR('server', { message: j.error, code: j.code || r.status }, { detail: '요청: ' + body.op });
+    return j;
+  }
+  window.AH_ERR_CALL = (b) => call(b);
+  const head = (t) => `<div class="top"><span class="logo">🏋️</span><div class="grow"><small>${esc(D && D.prog ? D.prog.aptName : '아파트홈')}</small><h1>${esc(t)}</h1></div><button class="ref" id="ref" aria-label="새로고침">↻</button><a class="home" href="/#/home">홈</a></div>`;
+  function msg(t, p, btn) { $app.innerHTML = `${head('체험 회원 관리')}<div class="box"><h2>${esc(t)}</h2><p>${esc(p)}</p>${btn || '<a class="go" href="/#/home">아파트홈으로 가기</a>'}</div>`; bindTop(); }
+  function bindTop() { const r = document.getElementById('ref'); if (r) r.onclick = () => load(true); }
+
+  async function load(keep) {
+    const j = await call({ op: 'otList', progId: PROG });
+    if (j.code === 'login' || j.code === 'nouser') {
+      msg('로그인해 주세요', '카카오나 네이버로 로그인하면 체험 회원을 볼 수 있어요.', '<a class="go" href="/#/login" id="goLogin">카카오·네이버로 로그인</a>');
+      const g = document.getElementById('goLogin'); if (g) g.onclick = () => { try { localStorage.setItem('apthome_after', '/ot' + location.search); } catch (e) {} };
+      return;
+    }
+    if (j.code === 'needTel') {
+      msg('번호 공개 동의가 필요해요', '체험 회원에게 연락하려면 먼저 수강생에게 내 번호 공개에 동의해 주세요. 내 수업을 신청한 입주민만 내 번호를 볼 수 있어요.', '<button class="go" id="telOk">동의하고 계속하기</button>');
+      const b = document.getElementById('telOk'); b.onclick = async () => { b.disabled = true; b.textContent = '저장하는 중…'; const r = await call({ op: 'telConsent' }); if (r.error) { b.disabled = false; b.textContent = '다시 누르기'; return toast(r.error); } load(); };
+      return;
+    }
+    if (j.error) { if (D && keep) return toast(j.error); return msg('화면을 불러오지 못했어요', j.error, '<button class="go" id="again">다시 불러오기</button>') || (document.getElementById('again').onclick = () => load()); }
+    if (!j.progs.length) return msg('아직 맡은 체험 회원이 없어요', '관리자가 체험 신청자를 배정하면 여기에서 보고 연락할 수 있어요. 배정되면 알림도 와요.');
+    D = j; PROG = j.prog.id;
+    if (!TAB) TAB = j.role === 'manage' ? 'asg' : 'mine';
+    if (keep) toast('새로 불러왔어요');
+    render();
+  }
+
+  // ── 상태 계산 ──
+  const sideOf = (x, k) => x.ot && x.ot[k];
+  const stage = (o) => !o || !o.tid ? 'none' : o.res === 'reg' ? 'reg' : o.st || 'wait';
+  function stats(k) {
+    const by = {};
+    D.list.forEach((x) => { const o = sideOf(x, k); if (!o || !o.tid) return; const s = by[o.tid] = by[o.tid] || { name: o.tname, n: 0, call: 0, book: 0, done: 0, reg: 0, amt: 0 }; s.n++; if (o.st) s.call++; if (['booked', 'done', 'noshow'].includes(o.st)) s.book++; if (o.st === 'done') s.done++; if (o.res === 'reg') { s.reg++; s.amt += Number(o.amt) || 0; } });
+    return by;
+  }
+
+  function render() {
+    const R = D.role === 'manage';
+    const progSel = D.progs.length > 1 ? `<label class="sel"><b>프로그램</b><select id="progSel">${D.progs.map((p) => `<option value="${esc(p.id)}" ${p.id === D.prog.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : `<div class="sel"><b>프로그램</b><span style="font-weight:800">${esc(D.prog.name)}</span></div>`;
+    const tabs = R ? `<div class="tabs"><button data-tab="asg" class="${TAB === 'asg' ? 'on' : ''}">강사 배정</button><button data-tab="list" class="${TAB === 'list' ? 'on' : ''}">회원별 진행</button><button data-tab="tt" class="${TAB === 'tt' ? 'on' : ''}">OT 시간표</button><button data-tab="stat" class="${TAB === 'stat' ? 'on' : ''}">현황</button></div>`
+      : `<div class="tabs"><button data-tab="mine" class="${TAB !== 'tt' ? 'on' : ''}">내 체험 회원</button><button data-tab="tt" class="${TAB === 'tt' ? 'on' : ''}">OT 시간표</button></div>`;
+    const body = TAB === 'tt' ? ttView() : !R ? mineView() : TAB === 'stat' ? statView() : TAB === 'list' ? listView() : asgView();
+    $app.innerHTML = head(R ? '체험 회원 배정' : '내 체험 회원') + progSel + tabs + body;
+    bind();
+  }
+
+  // ── 관리자: 강사 배정 ──
+  function asgView() {
+    const k = KIND, T = D.trainers, active = D.list;
+    const none = active.filter((x) => !sideOf(x, k) || !sideOf(x, k).tid);
+    if (AF === null) AF = none.length ? 'none' : '';
+    const shown = AF === 'none' ? none : AF === 'done' ? active.filter((x) => !none.includes(x)) : active;
+    if (PICK === null || PICK.k !== k) PICK = { k, ids: T.filter((t) => t.kind === k).map((t) => t.id) };
+    const cnt = (tid) => active.filter((x) => sideOf(x, k) && sideOf(x, k).tid === tid).length;
+    const opt = (sel) => `<option value="">배정 안 함</option>${T.slice().sort((a, b) => (a.kind === k ? 0 : 1) - (b.kind === k ? 0 : 1) || a.name.localeCompare(b.name, 'ko')).map((t) => `<option value="${esc(t.id)}" ${t.id === sel ? 'selected' : ''}>${esc(t.name)}${t.kind !== k ? ' (' + KN[t.kind] + ')' : ''}</option>`).join('')}`;
+    return `<div class="seg"><button data-kind="h" class="${k === 'h' ? 'on' : ''}">헬스 강사</button><button data-kind="p" class="${k === 'p' ? 'on' : ''}">필라테스 강사</button></div>
+      <div class="kpi"><div><b>${active.length}</b><small>신청자</small></div><div><b>${active.length - none.length}</b><small>배정됨</small></div><div><b style="color:${none.length ? 'var(--red)' : 'var(--green)'}">${none.length}</b><small>배정 전</small></div><div><b>${T.length}</b><small>강사</small></div></div>
+      <div class="box"><h2>${KN[k]} 강사에게 고르게 나누기</h2><p>강사를 체크하고 누르면, 아직 배정 안 된 회원을 신청 순서대로 고르게 나눠요.</p>
+        <div class="chips">${T.length ? T.map((t) => `<label class="chip ${PICK.ids.includes(t.id) ? 'on' : ''}"><input type="checkbox" data-pick="${esc(t.id)}" ${PICK.ids.includes(t.id) ? 'checked' : ''}>${esc(t.name)} <small style="color:var(--faint)">${cnt(t.id)}명</small></label>`).join('') : '<p class="hint">이 단지에 승인된 강사가 없어요.</p>'}</div>
+        <button class="go" id="auto" ${none.length && PICK.ids.length ? '' : 'disabled'}>${none.length ? `배정 전 ${none.length}명을 ${PICK.ids.length}명에게 나누기` : '모두 배정됐어요'}</button>
+        <p class="hint">직접 배정한 회원은 그대로 두고, 남은 배정 전 회원만 나눠요.</p></div>
+      <div class="box"><h2>회원 직접 골라 배정하기</h2><p>회원을 눌러 체크하고 아래 <b>강사 정하기</b>를 누르면 한 번에 배정돼요. 한 명만 바꿀 때는 오른쪽 칸에서 바로 골라도 돼요.</p>
+        <div class="chips">${[['none', '배정 전', none.length], ['done', '배정됨', active.length - none.length], ['', '전체', active.length]].map(([v, t, n]) => `<button class="chip ${AF === v ? 'on' : ''}" data-af="${v}">${t} ${n}</button>`).join('')}</div>
+        <div class="selbar-top"><button class="bg sm" id="selAll">${AF === 'none' ? '배정 전' : '보이는'} ${shown.length}명 모두 체크</button>${SEL.size ? `<button class="bg sm" id="selNone">체크 풀기</button>` : ''}</div></div>
+      ${shown.map((x) => { const o = sideOf(x, k) || {}, on = SEL.has(x.id); return `<div class="row pickrow ${on ? 'sel' : ''}" data-sel="${esc(x.id)}"><div class="h"><span class="ck">${on ? '✓' : ''}</span><div class="g"><div class="nm">${esc(x.name)}<small>${esc([x.dong && x.dong + '동', x.ho && x.ho + '호'].filter(Boolean).join(' ')) || (x.outsider ? '외부 회원' : '')}</small></div><div class="meta">${esc(x.phone)} · 신청 ${esc((x.createdAt || '').slice(5, 10).replace('-', '/'))}</div>${o.tid ? `<span class="st ${ST[o.st || ''][1]}">${ST[o.st || ''][0]}</span>${o.res && RES[o.res] ? `<span class="st ${RES[o.res][1]}">${RES[o.res][0]}</span>` : ''}` : ''}</div></div>
+        <div class="asg"><b>${KN[k]}</b><select data-asg="${esc(x.id)}">${opt(o.tid)}</select></div></div>`; }).join('') || `<div class="empty">${AF === 'none' ? '배정 전 회원이 없어요' : '신청자가 없어요'}</div>`}
+      ${SEL.size ? `<div class="selbar"><span><b>${SEL.size}명</b> 체크함</span><button class="bp" id="selGo">강사 정하기</button></div>` : ''}`;
+  }
+
+  // 강사 고르기 창: 한 명이든 여러 명이든 같은 창으로 배정해요
+  function assignSheet(ids, kind, done) {
+    const T = D.trainers.slice().sort((a, b) => (a.kind === kind ? 0 : 1) - (b.kind === kind ? 0 : 1) || a.name.localeCompare(b.name, 'ko'));
+    const cnt = (tid) => D.list.filter((x) => sideOf(x, kind) && sideOf(x, kind).tid === tid).length;
+    const who = ids.length === 1 ? (D.list.find((x) => x.id === ids[0]) || {}).name + '님' : ids.length + '명';
+    sheet(`${who} ${KN[kind]} 강사 정하기`, `<p class="sh-p">누구에게 맡길까요? 배정되면 강사님께 알림이 가요.</p><div class="sh-pick">${T.map((t) => `<button data-pick="${esc(t.id)}">${esc(t.name)} 강사${t.kind !== kind ? ' (' + KN[t.kind] + ')' : ''} <small>지금 ${cnt(t.id)}명</small></button>`).join('') || '<p class="hint">이 단지에 승인된 강사가 없어요</p>'}${ids.some((id) => { const x = D.list.find((y) => y.id === id); return x && sideOf(x, kind) && sideOf(x, kind).tid; }) ? '<button data-pick="-" class="un">배정 풀기</button>' : ''}</div>`,
+      async (box, v) => {
+        if (!v) return false; const tid = v === '-' ? '' : v;
+        const j = await call({ op: 'otAssign', progId: D.prog.id, kind, appIds: ids, tid });
+        if (j.error) { toast(j.error); return false; }
+        const t = D.trainers.find((y) => y.id === tid);
+        ids.forEach((id) => { const x = D.list.find((y) => y.id === id); if (x) { x.ot = x.ot || {}; x.ot[kind] = Object.assign(x.ot[kind] || { st: '', res: '', amt: 0, memo: '', when: '' }, { tid, tname: t ? t.name : '' }); } });
+        toast(tid ? `${who}을 ${t ? t.name : ''} 강사님께 배정했어요` : '배정을 풀었어요');
+        if (done) done(); render(); return true;
+      });
+  }
+
+  // ── 관리자: 회원별 진행 (강사 대신 기록도 가능) ──
+  function listView() {
+    const k = KIND;
+    const F = [['', '전체'], ['wait', '연락 전'], ['miss', '안 받음'], ['booked', '예약'], ['done', '체험 완료'], ['reg', '등록'], ['none', '배정 전']];
+    if (FIL === null || FIL === 'todo') FIL = '';
+    const L = D.list.filter((x) => !FIL || stage(sideOf(x, k)) === FIL);
+    return `<div class="seg"><button data-kind="h" class="${k === 'h' ? 'on' : ''}">헬스</button><button data-kind="p" class="${k === 'p' ? 'on' : ''}">필라테스</button></div>
+      <div class="chips" style="margin-bottom:12px">${F.map(([v, t]) => `<button class="chip ${FIL === v ? 'on' : ''}" data-fil="${v}">${t} ${D.list.filter((x) => !v || stage(sideOf(x, k)) === v).length}</button>`).join('')}</div>
+      ${L.map((x) => card(x, [k])).join('') || '<div class="empty">해당하는 회원이 없어요</div>'}`;
+  }
+
+  // ── 관리자: 현황 ──
+  function statView() {
+    const tbl = (k) => {
+      const by = stats(k), rows = Object.values(by).sort((a, b) => b.n - a.n), S = rows.reduce((a, s) => ({ n: a.n + s.n, call: a.call + s.call, book: a.book + s.book, done: a.done + s.done, reg: a.reg + s.reg, amt: a.amt + s.amt }), { n: 0, call: 0, book: 0, done: 0, reg: 0, amt: 0 });
+      const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '-';
+      const none = D.list.filter((x) => !sideOf(x, k) || !sideOf(x, k).tid).length;
+      return `<div class="box" style="padding:14px"><h2>${KN[k]}</h2>${none ? `<p style="color:var(--red);font-weight:800">배정 전 ${none}명</p>` : ''}
+        ${rows.length ? `<div style="overflow-x:auto"><table class="t"><tr><th>강사</th><th>배정</th><th>연락</th><th>예약</th><th>완료</th><th>등록</th><th>등록률</th><th>금액</th></tr>
+        ${rows.map((s) => `<tr><td>${esc(s.name)}</td><td>${s.n}</td><td>${s.call}</td><td>${s.book}</td><td>${s.done}</td><td>${s.reg}</td><td>${pct(s.reg, s.done)}</td><td>${s.amt ? won(s.amt) : '-'}</td></tr>`).join('')}
+        <tr class="sum"><td>합계</td><td>${S.n}</td><td>${S.call}</td><td>${S.book}</td><td>${S.done}</td><td>${S.reg}</td><td>${pct(S.reg, S.done)}</td><td>${S.amt ? won(S.amt) : '-'}</td></tr></table></div><p class="hint">등록률은 체험을 마친 회원 중 등록한 비율이에요. 금액은 강사가 적은 경우만 더해요.</p>` : '<div class="empty">아직 배정한 회원이 없어요</div>'}</div>`;
+    };
+    const up = D.list.map((x) => ['h', 'p'].map((k) => { const o = sideOf(x, k); return o && o.st === 'booked' && o.when ? { x, k, o } : null; })).flat().filter(Boolean).sort((a, b) => a.o.when.localeCompare(b.o.when));
+    return tbl('h') + tbl('p') + `<div class="box" style="padding:14px"><h2>체험 예약 일정</h2>${up.length ? up.map((u) => `<div class="meta" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(whenTxt(u.o.when))}</b> · ${KN[u.k]} ${esc(u.o.tname)} · ${esc(u.x.name)}</div>`).join('') : '<div class="empty">아직 잡힌 체험이 없어요</div>'}</div>`;
+  }
+
+  // ── 강사: 내 체험 회원 ──
+  function mineView() {
+    const st = (x) => x.mine.map((k) => stage(sideOf(x, k)));
+    const isTodo = (x) => x.mine.some((k) => { const o = sideOf(x, k); return !o.res && o.st !== 'drop'; });
+    const F = [['todo', '할 일'], ['booked', '체험 예약'], ['reg', '등록'], ['', '전체']];
+    if (FIL === null || !F.some((f) => f[0] === FIL)) FIL = 'todo';
+    const L = D.list.filter((x) => !FIL || (FIL === 'todo' ? isTodo(x) : st(x).includes(FIL))).sort((a, b) => { const o = (x) => Math.min(...x.mine.map((k) => stepOf(sideOf(x, k))));
+      return o(a) - o(b); });
+    const call = D.list.filter((x) => st(x).some((v) => v === 'wait' || v === 'miss')).length, book = D.list.filter((x) => st(x).includes('booked')).length;
+    return `<div class="hero"><div><b>${call}</b><small>연락할 회원</small></div><div><b>${book}</b><small>체험 예약</small></div><div><b>${D.list.filter((x) => st(x).includes('reg')).length}</b><small>등록</small></div></div>
+      <p class="how">📞 전화 → <b>통화 결과 남기기</b> → <b>체험 날짜 잡기</b> → <b>체험 했어요</b> → <b>등록했어요</b><br><small>회원 카드에서 파란 단추만 차례로 누르면 돼요.</small></p>
+      <div class="chips" style="margin-bottom:12px">${F.map(([v, t]) => `<button class="chip ${FIL === v ? 'on' : ''}" data-fil="${v}">${t} ${D.list.filter((x) => !v || (v === 'todo' ? isTodo(x) : st(x).includes(v))).length}</button>`).join('')}</div>
+      ${L.map((x) => card(x, x.mine)).join('') || '<div class="empty">해당하는 회원이 없어요</div>'}
+      <a href="/contract" class="link-row">📝 내 강사 계약서 보기 ›</a>`;
+  }
+
+  // 회원 한 명 카드: 지금 할 일 단추 하나만 크게 보여 줘요 (연락 → 체험 날짜 → 체험 → 등록)
+  const nextOf = (o) => {
+    if (!o.st || o.st === 'miss') return { t: o.st === 'miss' ? '다시 전화해 주세요' : '전화해 주세요', b: [['call', '통화 결과 남기기', 'p']] };
+    if (o.st === 'called') return { t: '체험 날짜를 잡아 주세요', b: [['when', '체험 날짜 잡기', 'p'], ['set:drop', '체험 안 하신대요', 'g']] };
+    if (o.st === 'booked') return { t: '체험 날: ' + whenTxt(o.when), b: [['set:done', '체험 했어요', 'p'], ['set:noshow', '안 오셨어요', 'g'], ['when', '날짜 바꾸기', 'g']] };
+    if (o.st === 'noshow') return { t: '체험에 안 오셨어요', b: [['when', '다시 날짜 잡기', 'p'], ['set:drop', '체험 안 하신대요', 'g']] };
+    if (o.st === 'drop') return { t: '체험 안 하신대요', b: [['set:', '다시 연락하기', 'g']] };
+    if (o.st === 'done' && !o.res) return { t: '등록하셨나요?', b: [['res:reg', '등록했어요', 'p'], ['res:think', '고민 중', 'g'], ['res:no', '안 하신대요', 'g']] };
+    return { t: o.res === 'reg' ? '등록 완료' + (o.amt ? ' · ' + won(o.amt) : '') : o.res === 'think' ? '고민 중이세요' : '등록 안 하신대요', b: o.res === 'reg' ? [['amt', o.amt ? '금액 고치기' : '등록 금액 적기', 'g'], ['res:', '결과 다시 고르기', 'g']] : [['res:reg', '등록했어요', 'p'], ['res:', '결과 다시 고르기', 'g']] };
+  };
+  const STEPS = ['연락', '체험 날짜', '체험', '등록'];
+  const stepOf = (o) => !o.st || o.st === 'miss' ? 0 : o.st === 'called' ? 1 : o.st === 'booked' || o.st === 'noshow' ? 2 : o.st === 'done' ? (o.res ? 4 : 3) : 0;
+  function card(x, kinds) {
+    const sides = kinds.filter((k) => sideOf(x, k)).map((k) => {
+      const o = sideOf(x, k), key = x.id + ':' + k;
+      if (!o.tid) return `<div class="side"><div class="lb">${KN[k]}</div><div class="unas"><span class="st">아직 강사 배정 전</span>${D.role === 'manage' ? `<button class="bp sm" data-as1="${esc(key)}">강사 정하기</button>` : ''}</div></div>`;
+      const n = nextOf(o), sp = stepOf(o), done = o.st === 'drop';
+      return `<div class="side"><div class="sd-h"><b>${KN[k]}</b><span>${esc(o.tname)} 강사</span>${D.role === 'manage' ? `<button class="chg" data-as1="${esc(key)}">바꾸기</button>` : ''}</div>
+        ${done ? '' : `<ol class="steps">${STEPS.map((t, i) => `<li class="${i < sp ? 'ok' : i === sp ? 'now' : ''}">${i < sp ? '✓' : i + 1}<small>${t}</small></li>`).join('')}</ol>`}
+        <div class="nx ${o.res === 'reg' ? 'g' : done ? 'x' : ''}">${esc(n.t)}</div>
+        <div class="nb">${n.b.map(([a, t, c]) => `<button class="${c === 'p' ? 'bp' : 'bg'}" data-do="${esc(a)}" data-key="${esc(key)}">${t}</button>`).join('')}</div>
+        <button class="memo-l" data-do="memo" data-key="${esc(key)}">📝 ${o.memo ? esc(o.memo) : '메모 남기기'}</button></div>`;
+    }).join('');
+    return `<div class="row" id="r-${esc(x.id)}"><div class="h"><div class="g"><div class="nm">${esc(x.name)}<small>${esc([x.dong && x.dong + '동', x.ho && x.ho + '호'].filter(Boolean).join(' ')) || (x.outsider ? '외부 회원' : '')}</small></div><div class="meta">${esc(x.phone)}</div></div>${x.phone ? `<a class="tel" href="tel:${esc(x.phone.replace(/\D/g, ''))}">📞 전화</a>` : ''}</div>${sides}</div>`;
+  }
+  // 아래에서 올라오는 작은 창
+  function sheet(title, body, onOk, okTxt) {
+    const el = document.createElement('div'); el.className = 'sh-dim';
+    el.innerHTML = `<div class="sh"><h3>${esc(title)}</h3>${body}<div class="sh-b">${onOk && !/sh-pick/.test(body) ? `<button class="bp" data-sh="ok">${esc(okTxt || '저장')}</button>` : ''}<button class="bg" data-sh="x">닫기</button></div></div>`;
+    document.body.appendChild(el);
+    const close = () => el.remove();
+    el.addEventListener('click', async (e) => { if (e.target === el || (e.target.dataset && e.target.dataset.sh === 'x')) return close(); if (e.target.dataset && e.target.dataset.sh === 'ok') { e.target.disabled = true; const ok = await onOk(el); if (ok !== false) close(); else e.target.disabled = false; } const pk = e.target.closest && e.target.closest('[data-pick]'); if (pk && el.contains(pk)) { if (pk.disabled) return; pk.disabled = true; const ok = await onOk(el, pk.dataset.pick); if (ok !== false) close(); else pk.disabled = false; } });
+    const f = el.querySelector('.sh-ta,.sh-in'); if (f) setTimeout(() => f.focus(), 120);
+    return el;
+  }
+  const dayOpts = () => { const L = []; for (let i = 0; i < 21; i++) { const d = new Date(Date.now() + 9 * 36e5 + i * 864e5).toISOString().slice(0, 10); L.push(d); } return L; };
+  // OT 타임(06:00~23:00, 한 시간씩)과 남은 자리
+  const SL = () => (D && D.slot) || { h0: 6, h1: 22, cap: { h: 3, p: 3 }, busy: { h: {}, p: {} } };
+  const hoursOf = () => { const L = [], c = SL(); for (let h = c.h0; h <= c.h1; h++) L.push(String(h).padStart(2, '0') + ':00'); return L; };
+  const left = (k, d, t, mine) => { const c = SL(), n = (c.busy[k] || {})[d + 'T' + t.slice(0, 2)] || 0; return Math.max(0, (c.cap[k] || 3) - n + (mine && mine.slice(0, 13) === d + 'T' + t.slice(0, 2) ? 1 : 0)); };
+  const hLabel = (t) => { const h = Number(t.slice(0, 2)); return `${h < 12 ? '오전' : '오후'} ${(h % 12) || 12}시`; };
+  const busyMove = (k, from, to) => { const b = SL().busy[k] = SL().busy[k] || {}; if (from) { const f = from.slice(0, 13); b[f] = Math.max(0, (b[f] || 0) - 1); } if (to) { const t = to.slice(0, 13); b[t] = (b[t] || 0) + 1; } };
+  function whenSheet(key, o) {
+    const kind = key.split(':')[1], cur = ['booked', 'done'].includes(o.st) ? (o.when || '') : '';
+    let d0 = (cur || o.when || '').slice(0, 10) || dayOpts()[0];
+    const draw = (el) => {
+      el.querySelector('.sh-times').innerHTML = hoursOf().map((t) => { const n = left(kind, d0, t, cur), on = cur.slice(0, 13) === d0 + 'T' + t.slice(0, 2); return `<button class="${on ? 'on' : ''}" data-t="${t}" ${n ? '' : 'disabled'}>${hLabel(t)}<small>${n ? '남은 ' + n + '자리' : '마감'}</small></button>`; }).join('');
+      el.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { el.querySelectorAll('[data-t]').forEach((x) => x.classList.toggle('on', x === b)); });
+    };
+    const el = sheet(`${KN[kind]} OT 날짜 잡기`, `<p class="sh-p">회원과 정한 날짜와 시간을 눌러 주세요. 한 타임에 ${SL().cap[kind] || 3}명까지 잡을 수 있어요.</p>
+      <div class="sh-l">날짜</div><div class="sh-days">${dayOpts().map((d) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return `<button class="${d === d0 ? 'on' : ''}" data-d="${d}"><small>${WD[w]}</small><b>${Number(d.slice(8, 10))}</b></button>`; }).join('')}</div>
+      <div class="sh-l">시간 <small style="font-weight:700;color:var(--faint)">06:00 ~ 23:00 · 한 시간씩</small></div><div class="sh-times slots"></div>`, async (box) => {
+      const t = ((box.querySelector('[data-t].on') || {}).dataset || {}).t;
+      if (!t) { toast('시간을 골라 주세요'); return false; }
+      return setOt(key, { st: 'booked', when: d0 + 'T' + t, slot: true }, 'OT를 확정했어요. 회원에게도 알림이 가요');
+    }, '이 시간으로 확정');
+    draw(el);
+    el.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { d0 = b.dataset.d; el.querySelectorAll('[data-d]').forEach((x) => x.classList.toggle('on', x === b)); draw(el); });
+  }
+
+  // ── OT 시간표: 종목 → 날짜 → 시간 → 회원 고르면 확정 ──
+  function ttView() {
+    const R = D.role === 'manage', kinds = R || !D.myKind ? ['h', 'p'] : [D.myKind];
+    if (!kinds.includes(TTK)) TTK = kinds[0];
+    if (!dayOpts().includes(TTD)) TTD = dayOpts()[0];
+    const k = TTK, at = (t) => TTD + 'T' + t.slice(0, 2);
+    const mineAt = (t) => D.list.filter((x) => { const o = sideOf(x, k); return o && ['booked', 'done', 'noshow'].includes(o.st) && (o.when || '').slice(0, 13) === at(t); });
+    const dayN = (d) => Object.entries(SL().busy[k] || {}).filter(([key]) => key.slice(0, 10) === d).reduce((n, [, v]) => n + v, 0);
+    return `<p class="how">OT는 1:1 수업이에요. <b>종목 → 날짜 → 시간</b>을 누르고 <b>회원을 고르면</b> 바로 확정되고 회원에게 알림이 가요.<br><small>한 타임(1시간)에 ${KN[k]} ${SL().cap[k] || 3}명까지 · 회원은 직접 신청하지 않아요</small></p>
+      ${kinds.length > 1 ? `<div class="seg2">${kinds.map((x) => `<button data-ttk="${x}" class="${x === k ? 'on' : ''}">${KN[x]}</button>`).join('')}</div>` : `<div class="seg2 one"><button class="on">${KN[k]} OT</button></div>`}
+      <div class="tt-days">${dayOpts().map((d) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(), n = dayN(d); return `<button data-ttd="${d}" class="${d === TTD ? 'on' : ''} ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}"><small>${WD[w]}</small><b>${Number(d.slice(8, 10))}</b><i>${n ? n + '명' : ''}</i></button>`; }).join('')}</div>
+      <div class="tt-grid">${hoursOf().map((t) => { const n = left(k, TTD, t), M = mineAt(t), past = new Date(TTD + 'T' + t + ':00+09:00').getTime() < Date.now() - 36e5;
+        return `<div class="tt-slot ${n ? '' : 'full'} ${past ? 'past' : ''}"><div class="tt-h"><b>${t} ~ ${String(Number(t.slice(0, 2)) + 1).padStart(2, '0')}:00</b><span class="${n ? 'ok' : 'no'}">${n ? '남은 ' + n + '자리' : '마감'}</span></div>
+          ${M.map((x) => { const o = sideOf(x, k); return `<button class="tt-m" data-ttopen="${esc(x.id)}">${esc(x.name)}${R && o.tname ? ` <small>${esc(o.tname)} 강사</small>` : ''}${o.st === 'done' ? ' <i>✓ 진행</i>' : o.st === 'noshow' ? ' <i class="x">안 옴</i>' : ''}</button>`; }).join('')}
+          ${n && !past ? `<button class="tt-add" data-ttadd="${t}">＋ 회원 넣기</button>` : ''}</div>`; }).join('')}</div>`;
+  }
+  function ttPick(t) {
+    const R = D.role === 'manage', k = TTK, when = TTD + 'T' + t;
+    const L = D.list.filter((x) => { const o = sideOf(x, k); return o && o.tid && o.st !== 'drop' && o.res !== 'reg'; });
+    const free = L.filter((x) => !['booked', 'done'].includes(sideOf(x, k).st)), moved = L.filter((x) => sideOf(x, k).st === 'booked');
+    const btn = (x, sub) => `<button data-pick="${esc(x.id)}">${esc(x.name)} <small>${esc([x.dong && x.dong + '동', x.ho && x.ho + '호'].filter(Boolean).join(' '))}${sub ? ' · ' + sub : ''}</small></button>`;
+    const pool = R ? [] : (D.pool || []).filter((x) => x.kind === k);
+    const html = `<p class="sh-p">${Number(TTD.slice(5, 7))}월 ${Number(TTD.slice(8, 10))}일 ${hLabel(t)} ${KN[k]} OT에 넣을 회원을 눌러 주세요. 누르면 바로 확정돼요.</p>
+      <input class="sh-q" id="ttQ" placeholder="이름·동호수로 찾기" style="margin-bottom:10px">
+      <div class="sh-pick">
+      ${free.length ? `<div class="sh-l">아직 날짜 안 잡은 회원 ${free.length}</div>` + free.map((x) => btn(x, R ? sideOf(x, k).tname + ' 강사' : '')).join('') : ''}
+      ${moved.length ? `<div class="sh-l">다른 시간에 잡힌 회원 (옮기기)</div>` + moved.map((x) => btn(x, whenTxt(sideOf(x, k).when) + (R ? ' · ' + sideOf(x, k).tname + ' 강사' : ''))).join('') : ''}
+      ${pool.length ? `<div class="sh-l">아직 강사가 없는 신청자 (내가 맡기)</div>` + pool.map((x) => `<button data-pick="pool:${esc(x.id)}">${esc(x.name)} <small>${esc([x.dong && x.dong + '동', x.ho && x.ho + '호'].filter(Boolean).join(' '))} · 누르면 내 회원이 돼요</small></button>`).join('') : ''}
+      ${!free.length && !moved.length && !pool.length ? `<p class="hint">${R ? '강사가 배정된 회원이 없어요. 먼저 강사 배정 탭에서 배정해 주세요.' : '넣을 수 있는 회원이 없어요.'}</p>` : ''}</div>`;
+    const el = sheet(`${t} ${KN[k]} OT 회원 고르기`, html, async (box, v) => {
+      if (!v) return false;
+      if (v.startsWith('pool:')) {
+        const id = v.slice(5), j = await call({ op: 'otSet', appId: id, kind: k, st: 'booked', when, slot: true, claim: true });
+        if (j.error) { toast(j.error); return false; }
+        toast('OT를 확정했어요. 회원에게도 알림이 가요'); await load(); return true;
+      }
+      const ok = await setOt(v + ':' + k, { st: 'booked', when, slot: true }, 'OT를 확정했어요. 회원에게도 알림이 가요');
+      return ok;
+    });
+    const q = el.querySelector('#ttQ'); if (q) q.oninput = () => { const s = q.value.replace(/\s/g, ''); el.querySelectorAll('[data-pick]').forEach((b) => { b.style.display = !s || b.textContent.replace(/\s/g, '').includes(s) ? '' : 'none'; }); };
+  }
+  async function setOt(key, body, msgOk) {
+    const [appId, kind] = key.split(':');
+    let j = await call({ op: 'otSet', appId, kind, ...body });
+    if (j.code === 'dup') { if (!confirm(j.error + '.\n그래도 같은 시간에 잡을까요?')) return false; j = await call({ op: 'otSet', appId, kind, ...body, force: true }); }
+    if (j.error) { toast(j.error); return false; }
+    const x = D.list.find((y) => y.id === appId), o = x && sideOf(x, kind);
+    if (o && body.slot && body.when && !body._b) { busyMove(kind, ['booked', 'done'].includes(o.st) ? o.when : '', body.when); body._b = 1; }
+    if (o) { Object.assign(o, body); delete o.slot; delete o._b; if (body.amt !== undefined) o.amt = Number(String(body.amt).replace(/\D/g, '')) || 0; o.at = new Date().toISOString(); o.by = ''; }
+    toast(j.same ? '바뀐 내용이 없어요' : msgOk || '저장했어요');
+    render();
+    const el = document.getElementById('r-' + appId); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    return true;
+  }
+
+  function bind() {
+    bindTop();
+    const ps = document.getElementById('progSel'); if (ps) ps.onchange = () => { PROG = ps.value; PICK = null; FIL = ''; SEL.clear(); AF = null; load(); };
+    $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { TAB = b.dataset.tab; FIL = ''; OPEN = ''; SEL.clear(); render(); window.scrollTo(0, 0); });
+    $app.querySelectorAll('[data-kind]').forEach((b) => b.onclick = () => { KIND = b.dataset.kind; OPEN = ''; SEL.clear(); AF = null; render(); });
+    $app.querySelectorAll('[data-fil]').forEach((b) => b.onclick = () => { FIL = b.dataset.fil; OPEN = ''; render(); });
+    $app.querySelectorAll('[data-pick]').forEach((c) => c.onchange = () => { const id = c.dataset.pick; PICK.ids = c.checked ? [...new Set([...PICK.ids, id])] : PICK.ids.filter((x) => x !== id); render(); });
+    const au = document.getElementById('auto'); if (au) au.onclick = async () => {
+      const none = D.list.filter((x) => !sideOf(x, KIND) || !sideOf(x, KIND).tid).length;
+      const names = D.trainers.filter((t) => PICK.ids.includes(t.id)).map((t) => t.name).join(', ');
+      if (!confirm(`${KN[KIND]} 배정 전 ${none}명을 ${names} 강사님께 고르게 나눌까요?\n배정되면 강사님께 알림이 가요.`)) return;
+      au.disabled = true; au.textContent = '나누는 중…';
+      const j = await call({ op: 'otAuto', progId: D.prog.id, kind: KIND, tids: PICK.ids });
+      if (j.error) { au.disabled = false; toast(j.error); return render(); }
+      toast(`${j.n}명을 나눴어요` + (j.got ? ' (' + Object.entries(j.got).map(([n, c]) => n + ' ' + c + '명').join(', ') + ')' : ''));
+      load();
+    };
+    $app.querySelectorAll('[data-asg]').forEach((s) => s.onchange = async () => {
+      s.disabled = true;
+      const j = await call({ op: 'otAssign', progId: D.prog.id, kind: KIND, appIds: [s.dataset.asg], tid: s.value });
+      if (j.error) { toast(j.error); return load(); }
+      const x = D.list.find((y) => y.id === s.dataset.asg); const t = D.trainers.find((y) => y.id === s.value);
+      if (x) { x.ot = x.ot || {}; x.ot[KIND] = Object.assign(x.ot[KIND] || { st: '', res: '', amt: 0, memo: '', when: '' }, { tid: s.value, tname: t ? t.name : '' }); }
+      toast(s.value ? `${x ? x.name : ''}님을 ${t ? t.name : ''} 강사님께 배정했어요` : '배정을 풀었어요');
+      render();
+    });
+    $app.querySelectorAll('[data-af]').forEach((b) => b.onclick = () => { AF = b.dataset.af; render(); });
+    $app.querySelectorAll('[data-ttk]').forEach((b) => b.onclick = () => { TTK = b.dataset.ttk; render(); });
+    $app.querySelectorAll('[data-ttd]').forEach((b) => b.onclick = () => { TTD = b.dataset.ttd; render(); });
+    $app.querySelectorAll('[data-ttadd]').forEach((b) => b.onclick = () => ttPick(b.dataset.ttadd));
+    $app.querySelectorAll('[data-ttopen]').forEach((b) => b.onclick = () => { OPEN = b.dataset.ttopen; FIL = ''; TAB = D.role === 'manage' ? 'list' : 'mine'; render(); const el = document.getElementById('r-' + OPEN); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); });
+    $app.querySelectorAll('[data-sel]').forEach((r) => r.onclick = (e) => { if (e.target.closest('select')) return; const id = r.dataset.sel; SEL.has(id) ? SEL.delete(id) : SEL.add(id); render(); });
+    const sa = document.getElementById('selAll'); if (sa) sa.onclick = () => { $app.querySelectorAll('[data-sel]').forEach((r) => SEL.add(r.dataset.sel)); render(); };
+    const sn = document.getElementById('selNone'); if (sn) sn.onclick = () => { SEL.clear(); render(); };
+    const sg = document.getElementById('selGo'); if (sg) sg.onclick = () => assignSheet([...SEL], KIND, () => SEL.clear());
+    $app.querySelectorAll('[data-as1]').forEach((b) => b.onclick = () => { const [id, kind] = b.dataset.as1.split(':'); assignSheet([id], kind); });
+    $app.querySelectorAll('[data-do]').forEach((b) => b.onclick = () => {
+      const key = b.dataset.key, act = b.dataset.do, [appId, kind] = key.split(':'), x = D.list.find((y) => y.id === appId), o = (x && sideOf(x, kind)) || {};
+      if (act === 'call') return sheet('통화 결과', `<p class="sh-p">${esc(x.name)}님과 통화는 어떻게 됐나요?</p><div class="sh-pick"><button data-pick="book">📅 체험 날짜까지 잡았어요</button><button data-pick="called">✅ 통화했어요 (날짜는 아직)</button><button data-pick="miss">📵 안 받으셨어요</button></div>`, async (box, v) => { if (!v) return false; if (v === 'book') { setTimeout(() => whenSheet(key, o), 50); return true; } return setOt(key, { st: v }, v === 'miss' ? '안 받음으로 남겼어요. 나중에 다시 걸어 주세요' : '통화함으로 남겼어요'); });
+      if (act === 'when') return whenSheet(key, o);
+      if (act === 'memo') return sheet('메모', `<textarea class="sh-ta" maxlength="200" placeholder="예: 저녁 7시 이후 통화 가능">${esc(o.memo || '')}</textarea>`, (box) => setOt(key, { memo: box.querySelector('textarea').value.trim() }, '메모를 남겼어요'));
+      if (act === 'amt') return sheet('등록 금액', `<p class="sh-p">안 적어도 돼요. 적으면 현황에 더해져요.</p><input class="sh-in" inputmode="numeric" placeholder="예: 660,000" value="${o.amt ? esc(Number(o.amt).toLocaleString('ko-KR')) : ''}">`, (box) => setOt(key, { amt: box.querySelector('input').value.replace(/\D/g, '') }, '금액을 남겼어요'));
+      if (act.startsWith('set:')) { const st = act.slice(4); return setOt(key, { st }, st ? ST[st][0] + '(으)로 남겼어요' : '다시 연락 전으로 돌렸어요'); }
+      if (act.startsWith('res:')) { const r = act.slice(4); return setOt(key, { res: r }, r ? '결과를 남겼어요' : '결과를 지웠어요').then((ok) => { if (ok && r === 'reg') { const o2 = sideOf(D.list.find((y) => y.id === appId), kind); setTimeout(() => sheet('등록 금액', `<p class="sh-p">등록 축하드려요! 금액은 안 적어도 돼요.</p><input class="sh-in" inputmode="numeric" placeholder="예: 660,000">`, (box) => setOt(key, { amt: box.querySelector('input').value.replace(/\D/g, '') }, '금액을 남겼어요'), '금액 저장'), 60); } }); }
+    });
+    document.querySelectorAll('.sh-in').forEach((i) => i.oninput = () => { const n = i.value.replace(/\D/g, '').slice(0, 9); i.value = n ? Number(n).toLocaleString('ko-KR') : ''; });
+  }
+
+  document.addEventListener('input', (e) => { if (e.target && e.target.classList && e.target.classList.contains('sh-in')) { const n = e.target.value.replace(/\D/g, '').slice(0, 9); e.target.value = n ? Number(n).toLocaleString('ko-KR') : ''; } });
+  if (!sb) return msg('잠시 뒤 다시 열어 주세요', '연결을 준비하지 못했어요.');
+  load();
+})();
+</script>
+</body>
+</html>
