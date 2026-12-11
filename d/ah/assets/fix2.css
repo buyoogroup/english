@@ -1,0 +1,11 @@
+/* 검수 보고서 반영(12월 11일): 하단 잘림, 메뉴 서랍, 검수 모드 띠, 글씨 대비 */
+.r-main{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+.a-content{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
+body:has(.pv-bar) .r-main,body:has(.pv-bar) .a-content{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
+.a-side{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.a-side-x{display:none}
+.nav-open .a-side-x{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:0 0 10px;border-radius:12px;border:1.5px solid #c3dcf0;background:#fff;color:#1d2939;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;flex:none}
+@media (min-width:1024px){.nav-open .a-side-x{display:none}}
+.muted,.fine,small.muted{color:#5b6475}
+.ph-m{letter-spacing:0}
+[data-act="aBaseData"]{display:none!important}
