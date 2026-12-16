@@ -228,7 +228,13 @@ Deno.serve(async (req) => {
     if (!u) return json({ error: "가입을 먼저 마쳐 주세요", code: "nouser" }, 403);
     const V = u.data || {};
     if (I.usedBy && I.usedBy !== u.id) return json({ error: "이미 사용한 가입 링크예요", code: "used" }, 409);
-    if (digits(V.phone).slice(-8) !== digits(I.phone).slice(-8)) return json({ error: "가입할 때 적은 휴대폰 번호가 링크에 등록된 번호와 달라요. 운영사가 확인한 뒤 승인해 드릴게요", code: "phone" }, 400);
+    const noPh = !digits(I.phone);
+    if (noPh) {
+      // 번호 없이 만든 링크: 가입할 때 적은 번호를 그대로 받아요. 대신 이름이 링크의 이름과 같아야 하고, 처음 가입한 한 분만 쓸 수 있어요
+      const nn = (v: unknown) => clean(v, 20).replace(/\s/g, "");
+      if (digits(V.phone).length < 10) return json({ error: "휴대폰 번호를 먼저 적어 주세요", code: "phone" }, 400);
+      if (nn(V.name) !== nn(I.name)) return json({ error: `이 링크는 ${clean(I.name, 20)} 강사님 전용이에요. 가입할 때 이름을 ${clean(I.name, 20)}(으)로 적어 주세요`, code: "name" }, 400);
+    } else if (digits(V.phone).slice(-8) !== digits(I.phone).slice(-8)) return json({ error: "가입할 때 적은 휴대폰 번호가 링크에 등록된 번호와 달라요. 운영사가 확인한 뒤 승인해 드릴게요", code: "phone" }, 400);
     const now = new Date().toISOString(), ap = String(I.aptId);
     const photos = [...new Set([...(Array.isArray(V.photos) ? V.photos : []), ...(I.photo ? [I.photo] : [])])];
     const ms = (Array.isArray(V.memberships) ? V.memberships : []).filter((m: any) => !(m && m.aptId === ap));
@@ -241,10 +247,10 @@ Deno.serve(async (req) => {
     const { data: pr } = await sb.from("records").select("id,data").eq("col", "pubprofiles").eq("id", u.id).maybeSingle();
     if (pr) await sb.from("records").update({ data: { ...pr.data, ...pub }, apt_id: ap, updated_at: now }).eq("col", "pubprofiles").eq("id", u.id);
     else await sb.from("records").insert({ col: "pubprofiles", id: u.id, apt_id: ap, user_id: u.id, data: pub });
-    await sb.from("records").update({ data: { ...I, usedBy: u.id, usedAt: now } }).eq("col", "invites").eq("id", tk);
+    await sb.from("records").update({ data: { ...I, usedBy: u.id, usedAt: now, ...(noPh ? { phone: digits(V.phone), phoneFrom: "signup" } : {}) } }).eq("col", "invites").eq("id", tk);
     // 같은 분께 만든 다른 링크(번호·단지가 같은 것)도 함께 닫아요
     const { data: sib } = await sb.from("records").select("id,data").eq("col", "invites");
-    for (const r of (sib || []).filter((r: any) => r.id !== tk && !r.data?.usedBy && r.data?.aptId === I.aptId && digits(r.data?.phone).slice(-8) === digits(I.phone).slice(-8))) await sb.from("records").update({ data: { ...r.data, usedBy: u.id, usedAt: now, closedBy: tk } }).eq("col", "invites").eq("id", r.id);
+    for (const r of (sib || []).filter((r: any) => !noPh && r.id !== tk && !r.data?.usedBy && r.data?.aptId === I.aptId && digits(r.data?.phone).slice(-8) === digits(I.phone).slice(-8))) await sb.from("records").update({ data: { ...r.data, usedBy: u.id, usedAt: now, closedBy: tk } }).eq("col", "invites").eq("id", r.id);
     // 가입 전에 미리 정해 둔 체험 회원 배정(otPend)을 바로 넣어요. 그사이 다른 강사로 바뀐 회원은 그대로 둬요
     let pendN = 0;
     for (const pd of (Array.isArray(I.otPend) ? I.otPend : []).slice(0, 10)) {
@@ -307,11 +313,12 @@ Deno.serve(async (req) => {
     }
     const ap = clean(b.aptId, 60), nm = clean(b.name, 20), ph = digits(b.phone);
     if (!nm) return json({ error: "이름을 적어 주세요" }, 400);
-    if (!/^01\d{8,9}$/.test(ph)) return json({ error: "휴대폰 번호를 정확히 적어 주세요" }, 400);
+    const noPhone = isAdmin && b.noPhone === true && !ph;
+    if (!noPhone && !/^01\d{8,9}$/.test(ph)) return json({ error: "휴대폰 번호를 정확히 적어 주세요" }, 400);
     if (!ap || !(isAdmin || stA.has(ap))) return json({ error: "단지를 골라 주세요" }, 400);
-    const ex = all.find((x) => digits(x.data?.phone).slice(-8) === ph.slice(-8) && x.data?.status !== "blocked");
+    const ex = noPhone ? null : all.find((x) => digits(x.data?.phone).slice(-8) === ph.slice(-8) && x.data?.status !== "blocked");
     // 같은 분(번호·단지가 같음)께 이미 쓸 수 있는 링크가 있으면 새로 만들지 않고 그 링크를 다시 알려 줘요
-    const live = (ivs || []).find((r: any) => r.data?.status !== "cancelled" && !r.data?.usedBy && Date.parse(r.data?.exp || 0) > Date.now() && r.data?.aptId === ap && digits(r.data?.phone).slice(-8) === ph.slice(-8));
+    const live = (ivs || []).find((r: any) => r.data?.status !== "cancelled" && !r.data?.usedBy && Date.parse(r.data?.exp || 0) > Date.now() && r.data?.aptId === ap && (noPhone ? !digits(r.data?.phone) && clean(r.data?.name, 20) === nm : digits(r.data?.phone).slice(-8) === ph.slice(-8)));
     if (live) return json({ ok: true, code: live.id, link: `https://apt-home.co.kr/j/${live.id}`, again: true, exists: ex ? { name: clean(ex.data?.name, 20), role: ex.data?.role } : null });
     // 링크 끝 글자: 관리자가 적은 영문(예: cjy) 또는 이름 머리글자(최지영 → cjy). 겹치면 뒤에 숫자를 붙여요
     const taken = (c: string) => (ivs || []).some((r: any) => String(r.id).toLowerCase() === c);
