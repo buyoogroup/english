@@ -90,9 +90,10 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
 .sug{display:grid;gap:6px;margin:-4px 0 10px}.sug small{color:var(--faint);font-size:13.5px}.sug button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15.5px}.sug button b{font-size:16px}.sug button span{color:var(--sub);font-size:14px;width:100%}
 .qrb{text-align:center;margin:14px 0 4px}.qrb b{display:block;font-size:17px;margin-bottom:8px}.qrb .qr{width:220px;height:220px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}.qrb small{display:block;color:var(--sub);font-size:14px;margin-top:8px;word-break:keep-all}
 .sendb{margin-top:4px}.sendb .go{margin-top:8px;font-size:16px}.go.kk{background:#fee500;color:#191600}
+.audit{margin-top:22px;padding-top:16px;border-top:2px dashed #cbd5e1}.audit h2{font-size:17px;margin:0 0 6px;text-align:center}.au-lead{font-size:13px;color:#374151;margin:0 0 10px;text-align:justify;word-break:keep-all}.mt.au th{width:22%;font-size:12.5px}.mt.au td{font-size:12.5px;font-weight:500;line-height:1.6}.hash{font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all;color:#4b5563}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media screen and (max-width:560px){.mt,.mt tbody{display:block}.mt tr{display:grid;grid-template-columns:30% 70%}.mt th,.mt td{display:block;width:auto;border-top:0}.mt tr:first-child th:first-child,.mt tr:first-child td:first-of-type{border-top:1px solid #9ca3af}.mt th{text-align:left}.mt{border-top:1px solid #9ca3af}.mt td{word-break:keep-all}}
-@media print{.mdoc{border:0;border-radius:0;padding:0;margin:0;font-size:10pt;line-height:1.55}.mdoc h1{font-size:15pt;margin-bottom:8pt}.mt{font-size:9.5pt;margin-bottom:8pt}.mt th,.mt td{padding:4pt 4pt}.cl{margin-bottom:6pt;break-inside:avoid}.cl h3{font-size:10.5pt}.sgs{break-inside:avoid}.sg img{height:44px}@page{size:A4;margin:12mm 12mm}}
+@media print{.audit{break-before:page;border-top:0;margin-top:0;padding-top:0}.mt.au th,.mt.au td{font-size:9pt}.mdoc{border:0;border-radius:0;padding:0;margin:0;font-size:10pt;line-height:1.55}.mdoc h1{font-size:15pt;margin-bottom:8pt}.mt{font-size:9.5pt;margin-bottom:8pt}.mt th,.mt td{padding:4pt 4pt}.cl{margin-bottom:6pt;break-inside:avoid}.cl h3{font-size:10.5pt}.sgs{break-inside:avoid}.sg img{height:44px}@page{size:A4;margin:12mm 12mm}}
 </style>
 </head>
 <body>
@@ -116,10 +117,12 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
   const addMonths = (d, m) => { const x = new Date(Date.parse(d + 'T00:00:00Z')); x.setUTCMonth(x.getUTCMonth() + m); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); };
   const WD = ['월', '화', '수', '목', '금', '토', '일'];
   const Q = new URLSearchParams(location.search);
+  const VIA = ['qr', 'link'].includes(Q.get('v')) ? Q.get('v') : 'app';
   let L = null, VIEW = Q.get('id') ? 'view' : (Q.get('new') || Q.get('app') ? 'new' : 'list'), CID = Q.get('id') || '', C = null, FORM = null;
 
   // ── 계약서 문구(양식 fit1). 서명한 계약서는 서명할 때의 양식 번호로 그대로 다시 그려요 ──
-  const CLAUSES = (apt) => [
+  let SRV_CL = null; // 서버가 준 문구가 있으면 그걸 써요(서명 기록과 같은 문구)
+  const CLAUSES = (apt) => SRV_CL || [
     ['이용 규정', `PT 수업은 ${apt} 입주민 및 외부 회원을 대상으로 운영됩니다. 수강 신청 후 담당 트레이너가 배정되며, 회원과 담당 트레이너 간 개별 일정 조율을 통해 수업이 진행됩니다. 확정된 수업 일정은 아파트홈 앱에 등록되며, 회원은 앱을 통해 수업 일정 및 등록 내역을 확인할 수 있습니다.`],
     ['수업 운영 및 출석', '회원은 사전에 확정된 수업 시간에 맞춰 출석하여야 하며, 개인 사정으로 수업 참여가 어려운 경우 최소 3일 전까지 담당 트레이너에게 통보하여야 합니다. 개인 사정으로 인한 수업 일정 변경 및 연기는 등록 횟수에 따라 제한됩니다. [10회 등록 시: 1회, 20회 등록 시: 2회, 30회 등록 시: 3회] 사전 통보 없이 수업에 불참하는 경우 또는 규정된 사전 통보 기한을 준수하지 않은 경우 해당 수업은 진행된 것으로 간주하여 1회 차감됩니다.'],
     ['안전사고 예방', '회원은 수업 전 건강 상태, 질환 및 부상 여부 등 운동에 영향을 줄 수 있는 사항을 강사에게 알립니다. 수업 중 통증, 어지러움, 호흡 불편 등 이상 증상이 발생하면 즉시 운동을 중단하고 강사에게 알립니다. 강사의 지도 및 시설 안전수칙을 준수하며, 사고 발생 시 책임은 관계 법령 및 귀책사유에 따릅니다.'],
@@ -133,6 +136,29 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
   const birthTxt = (b) => /^\d{8}$/.test(b || '') ? `${b.slice(0, 4)}. ${Number(b.slice(4, 6))}. ${Number(b.slice(6, 8))}.` : '';
   const ageOf = (b) => { if (!/^\d{8}$/.test(b || '')) return -1; return Math.floor((Number(kDay(0).replace(/-/g, '')) - Number(b)) / 10000); };
   const homeTxt = (c) => (c.mdong || c.mho) ? `${c.mdong ? esc(c.mdong) + '동' : ''} ${c.mho ? esc(c.mho) + '호' : ''}`.trim() : '외부 회원';
+  const devOf = (ua) => { ua = String(ua || ''); const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows PC' : /Macintosh/.test(ua) ? 'Mac' : '기타 기기'; const br = /KAKAOTALK/i.test(ua) ? '카카오톡 안' : /NAVER/.test(ua) ? '네이버 앱' : /SamsungBrowser/.test(ua) ? '삼성 인터넷' : /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '브라우저'; return os + ' · ' + br; };
+  const viaTxt = (v) => v === 'qr' ? 'QR 찍기' : v === 'link' ? '문자·카톡 링크' : '아파트홈 앱';
+  const provTxt = (p) => p === 'kakao' ? '카카오 계정' : p === 'naver' ? '네이버 계정' : '아파트홈 계정';
+  function auditHtml(c, A) {
+    if (!A || c.status !== 'signed') return '';
+    const ag = A.agreeAt || [], cl = CLAUSES(c.aptName || ''), v = A.views || [];
+    const shown = v.length > 6 ? [v[0]].concat(v.slice(-5)) : v;
+    const row = (k, val) => `<tr><th>${esc(k)}</th><td>${val}</td></tr>`;
+    const acct = A.acct || {};
+    return `<div class="audit"><h2>전자서명 진행 기록</h2>
+      <p class="au-lead">이 계약서는 회원 본인이 ${esc(provTxt(acct.provider))}으로 아파트홈에 로그인한 뒤 직접 서명하여 체결되었습니다. 아래 기록은 서명한 사람과 서명 과정을 확인하고, 계약서가 바뀌지 않았는지 확인하기 위해 계약서와 함께 보관됩니다.</p>
+      <table class="mt au"><tbody>
+        ${row('문서 번호', esc(c.id) + ' (양식 ' + esc(c.tv || 'fit1') + ')')}
+        ${row('작성·발송', `${esc(dt(A.createdAt))}<br>담당자 ${esc(A.sname || '')} (${A.srole === 'admin' ? '운영사 관리자' : '담당 강사'})${A.createUa ? '<br>' + esc(devOf(A.createUa)) : ''}${A.createIp ? ' · IP ' + esc(A.createIp) : ''}`)}
+        ${row('회원 열람', shown.length ? shown.map((x) => `${esc(dt(x.at))} · ${esc(viaTxt(x.via))} · ${esc(devOf(x.ua))}${x.ip ? ' · IP ' + esc(x.ip) : ''}`).join('<br>') + (v.length > shown.length ? `<br>(전체 ${v.length}번 열람)` : '') : '기록 없음')}
+        ${row('본인 확인', `${esc(provTxt(acct.provider))} 로그인 · 계정 이름 ${esc(acct.name || '')}${acct.email ? ' · ' + esc(acct.email) : ''}<br>계정 휴대폰 뒤 4자리 ${esc(acct.phoneTail || '')} · 계약서 번호와 ${acct.phoneMatch ? '<b>일치</b>' : '<b style="color:#b45309">다름</b>'}`)}
+        ${row('항목별 동의', cl.map(([h], i) => `${i + 1}. ${esc(h)} · 동의 ${esc(dt(ag[i] || A.signedAt))}`).join('<br>'))}
+        ${row('서명', `${esc(dt(A.signedAt))} · ${esc(viaTxt(A.signVia))}로 열어 서명<br>${esc(devOf(A.signUa))}${A.signIp ? ' · IP ' + esc(A.signIp) : ''}`)}
+        ${row('위·변조 확인', `${A.verified === true ? '✅ 서명 뒤 바뀐 내용 없음' : A.verified === false ? '⚠️ 서명 뒤 기록이 달라졌어요. 운영사에 알려 주세요' : '확인 전'}<br><span class="hash">문서 고유값 ${esc(A.hash || '')}</span>`)}
+      </tbody></table>
+      <p class="meta">서명을 마친 계약서는 누구도 고칠 수 없으며, 문서 고유값으로 내용이 바뀌었는지 확인할 수 있습니다. 운영 주식회사 선라이즈컨설팅 · 전자계약 시스템 아파트홈(apt-home.co.kr)</p></div>`;
+  }
+  let AUD = null;
   function docHtml(c, draft) {
     const t = c.terms || {}, signed = c.status === 'signed', ag = c.agrees || [];
     const apt = c.aptName || '';
@@ -151,7 +177,8 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
         <div class="sg"><b class="t">수강자</b>${esc(c.mname)} (서명)${signed && c.sign ? `<img src="${esc(c.sign)}" alt="${esc(c.mname)} 서명"><div class="meta" style="margin-top:2px">전자서명 ${esc(dt(c.signedAt))}</div>` : `<div class="sigbox">${c.status === 'cancelled' ? '취소된 계약서' : '서명 전'}</div>`}</div>
         <div class="sg"><b class="t">담당자</b>${esc(c.sname || '')} (서명)${c.ssign && c.status !== 'cancelled' ? `<img src="${esc(c.ssign)}" alt="담당자 서명">${c.createdAt && !draft ? `<div class="meta" style="margin-top:2px">전자서명 ${esc(dt(c.createdAt))}</div>` : ''}` : `<div class="sigbox">${c.status === 'cancelled' ? '취소된 계약서' : '서명 전'}</div>`}</div>
       </div>
-      ${signed ? `<p class="meta">문서 확인번호 ${esc(c.id)} · ${esc(String(c.hash || '').slice(0, 24))}<br>이 계약서는 아파트홈(apt-home.co.kr)에서 전자서명으로 체결되었어요.</p>` : ''}
+      ${signed ? `<p class="meta">문서 확인번호 ${esc(c.id)} · ${esc(String(c.hash || '').slice(0, 24))}<br>이 계약서는 아파트홈(apt-home.co.kr)에서 전자서명으로 체결되었어요. 서명 기록은 다음 장에 있어요.</p>` : ''}
+      ${draft ? '' : auditHtml(c, AUD)}
     </div>`;
   }
 
@@ -311,21 +338,21 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
       s.disabled = true; s.textContent = '보내는 중…';
       const j = await call({ op: 'mcMake', aptId: FORM.aptId, name: FORM.name, phone: FORM.phone, dong: FORM.dong.trim(), ho: FORM.ho.trim(), kind: FORM.kind, days: c.terms.days, time: c.terms.time, count, fee, pay: FORM.pay, reg: FORM.reg, start: FORM.start, end: FORM.end, sign: SDATA, fromApp: FORM.fromApp });
       if (j.error) { s.disabled = false; s.textContent = '다시 보내기'; return toast(j.error); }
-      const text = msgText(title, FORM.name, j.link);
+      const text = msgText(title, FORM.name, j.link + '&v=link');
       $app.innerHTML = head('계약서를 보냈어요') + `<div class="box"><h2>${esc(FORM.name)} 회원님 계약서</h2>${j.matched ? `<p>✅ 이 번호로 가입한 <b>${esc(j.matched.name)}</b> 회원님께 알림이 갔어요. 회원님이 서명하면 알림으로 알려 드려요.</p>` : `<p>아직 이 번호로 가입한 회원이 없어요. 아래 메시지를 카톡으로 보내 주세요. 회원님이 카카오·네이버로 가입하면 계약서가 자동으로 연결돼요.</p>`}
         ${qrHtml()}
         <p style="margin:14px 0 0;font-weight:800;color:var(--text)">나중에 서명하신다면 회원님께 보내 주세요</p>${sendBtns(FORM.phone, text)}<a class="go gh" href="/mcontract?id=${esc(j.id)}">계약서 보기</a><a class="go gh" href="/mcontract">목록으로</a></div>`;
-      bindTop(); window.scrollTo(0, 0); paintQR(j.link); bindSend();
+      bindTop(); window.scrollTo(0, 0); paintQR(j.link + '&v=qr'); bindSend();
     };
   }
 
   // ── 계약서 보기·서명 ──
   async function openC(id) {
     CID = id; VIEW = 'view';
-    const j = await call({ op: 'mcGet', id });
+    const j = await call({ op: 'mcGet', id, via: VIA });
     if (needLogin(j)) return;
     if (j.error) return msg('계약서를 열 수 없어요', j.error, '<a class="go" href="/mcontract">계약서 목록으로</a><a class="go gh" href="/#/me">내 정보 보기</a>');
-    C = j.c; const canSign = j.mine && C.status === 'sent';
+    C = j.c; SRV_CL = Array.isArray(j.clauses) && j.clauses.length === 7 ? j.clauses : null; AUD = j.audit || null; const canSign = j.mine && C.status === 'sent';
     const st = C.status === 'signed' ? '서명 완료' : C.status === 'cancelled' ? '취소된 계약서' : '서명 기다리는 중';
     const t = C.terms || {};
     $app.innerHTML = head(j.mine ? '내 수강 계약서' : C.mname + ' 회원 계약서', C.aptName + ' · ' + st) +
@@ -334,7 +361,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
         <div class="kv"><span>수강</span><b>${esc(t.kind)} ${esc(String(t.count))}회</b><span>수강료</span><b>${esc(won(t.fee))}</b><span>기간</span><b>${esc(ymdDot(t.start))} ~ ${esc(ymdDot(t.end))}</b><span>담당</span><b>${esc(C.sname || '')}</b></div>
         <ol class="how2"><li>아래 계약서를 읽어 주세요</li><li>맨 아래에서 생년월일·성별을 넣고 항목마다 <b>동의</b>를 눌러 주세요</li><li>손가락으로 서명하고 <b>서명 제출</b>을 누르면 끝</li></ol>
         <button class="go" id="toSign">서명하러 바로 가기 ↓</button><p class="hint" style="margin:8px 0 0">궁금한 점은 서명 전에 담당 강사님이나 운영사(010-9465-0199)에 물어봐 주세요.</p></div>` : '') +
-      ((j.sender || j.manage) && C.status === 'sent' ? `<div class="box noprint">${qrHtml()}<p style="margin:14px 0 0;font-weight:800;color:var(--text)">회원님께 보내기</p>${sendBtns(C.mphone, msgText(C.title || '수강 계약서', C.mname, 'https://apt-home.co.kr/mcontract?id=' + C.id))}</div>` : '') +
+      ((j.sender || j.manage) && C.status === 'sent' ? `<div class="box noprint">${qrHtml()}<p style="margin:14px 0 0;font-weight:800;color:var(--text)">회원님께 보내기</p>${sendBtns(C.mphone, msgText(C.title || '수강 계약서', C.mname, 'https://apt-home.co.kr/mcontract?id=' + C.id + '&v=link'))}</div>` : '') +
       docHtml(C) +
       (canSign ? signBoxHtml() : '') +
       `<div class="noprint">${C.status === 'signed' ? '<button class="go" id="pdf">PDF로 저장·인쇄</button>' : ''}${(j.manage || j.sender) && C.status === 'sent' ? '<button class="go rd" id="cancel">이 계약서 취소하기</button>' : ''}<a class="go gh" href="/mcontract" id="toList">계약서 목록</a></div>`;
@@ -343,12 +370,12 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     const pdf = document.getElementById('pdf'); if (pdf) pdf.onclick = () => { document.title = `수강계약서_${C.mname}_${(C.signedAt || '').slice(0, 10)}`; window.print(); };
     document.getElementById('toList').onclick = (e) => { e.preventDefault(); history.pushState(null, '', '/mcontract'); loadList(); };
     const cc = document.getElementById('cancel'); if (cc) cc.onclick = async () => { if (!confirm('이 계약서를 취소할까요? 회원님은 더 이상 서명할 수 없어요.')) return; const r = await call({ op: 'mcCancel', id }); if (r.error) return toast(r.error); toast('계약서를 취소했어요'); openC(id); };
-    if ((j.sender || j.manage) && C.status === 'sent') { paintQR('https://apt-home.co.kr/mcontract?id=' + C.id); bindSend(); }
+    if ((j.sender || j.manage) && C.status === 'sent') { paintQR('https://apt-home.co.kr/mcontract?id=' + C.id + '&v=qr'); bindSend(); }
     if (canSign) bindSign(id);
   }
-  let AG = [];
+  let AG = [], AGT = [];
   function signBoxHtml() {
-    AG = [null, null, null, null, null, null, null];
+    AG = [null, null, null, null, null, null, null]; AGT = [];
     return `<div class="box f noprint" id="signBox"><h2>서명하기</h2>
       <div class="two"><label>생년월일 <small>(8자리, 예: 19650814)</small><input id="sB" inputmode="numeric" maxlength="8" placeholder="8자리"></label><label>휴대폰<input value="${esc(C.mphone || '')}" disabled></label></div>
       <label style="margin-bottom:4px">성별</label><div class="seg" style="margin-bottom:12px"><button type="button" data-g="m">남</button><button type="button" data-g="f">여</button></div>
@@ -372,8 +399,8 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
       AG.forEach((v, i) => { const box = document.getElementById('ag' + i); box.classList.toggle('bad', v === false); box.querySelectorAll('[data-ag]').forEach((x) => { const on = (x.dataset.v === '1' && v === true) || (x.dataset.v === '0' && v === false); x.classList.toggle('on', on); x.classList.toggle('no', x.dataset.v === '0'); }); });
       document.getElementById('agBad').style.display = AG.some((v) => v === false) ? '' : 'none';
     };
-    $app.querySelectorAll('[data-ag]').forEach((b) => b.onclick = () => { AG[Number(b.dataset.ag)] = b.dataset.v === '1'; paintAg(); });
-    document.getElementById('agAll').onclick = () => { AG = AG.map(() => true); paintAg(); toast('7개 항목에 모두 동의했어요'); };
+    $app.querySelectorAll('[data-ag]').forEach((b) => b.onclick = () => { const i = Number(b.dataset.ag); AG[i] = b.dataset.v === '1'; AGT[i] = new Date().toISOString(); paintAg(); });
+    document.getElementById('agAll').onclick = () => { const t = new Date().toISOString(); AG = AG.map(() => true); AGT = AG.map(() => t); paintAg(); toast('7개 항목에 모두 동의했어요'); };
     const sB = document.getElementById('sB');
     const minor = () => { const a = ageOf(sB.value); return a >= 0 && a < 19; };
     sB.oninput = () => { sB.value = sB.value.replace(/\D/g, '').slice(0, 8); document.getElementById('minorBad').style.display = sB.value.length === 8 && minor() ? '' : 'none'; };
@@ -387,7 +414,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
       if (!mp.ok()) return toast('서명 칸에 이름을 써 주세요');
       if (!document.getElementById('agr').checked) return toast('계약 내용에 동의한다는 칸을 눌러 주세요');
       go.disabled = true; go.textContent = '제출하는 중…';
-      const j = await call({ op: 'mcSign', id, agrees: AG.slice(), birth, gender, dong: document.getElementById('sDo').value.trim(), ho: document.getElementById('sHo').value.trim(), sign: mp.data() });
+      const j = await call({ op: 'mcSign', id, agrees: AG.slice(), agreeAt: AG.map((_, i) => AGT[i] || new Date().toISOString()), via: VIA, birth, gender, dong: document.getElementById('sDo').value.trim(), ho: document.getElementById('sHo').value.trim(), sign: mp.data() });
       if (j.error) { go.disabled = false; go.textContent = '다시 제출하기'; return toast(j.error); }
       toast('서명을 마쳤어요. 계약이 맺어졌어요'); openC(id);
     };

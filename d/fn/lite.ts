@@ -1458,6 +1458,21 @@ Deno.serve(async (req) => {
         const L = ((cs || []) as any[]).filter((r) => canSeeM(r.data || {})).sort((x, y) => String(y.data?.createdAt || "").localeCompare(String(x.data?.createdAt || "")));
         return json({ ok: true, me: u.id, manage: isAdmin, canMake: makeApts.length > 0, myName: clean(U.name, 20), apts: makeApts.map((id: string) => ({ id, name: apNmM.get(id) || "" })).filter((a: any) => a.name).sort((x: any, y: any) => x.name.localeCompare(y.name, "ko")), list: L.map(stripM) });
       }
+      // 계약서 문구(양식 fit1): 화면과 서명 기록이 같은 문구를 쓰도록 서버에 한 벌만 둬요
+      const MC_TPL: Record<string, [string, string][]> = { fit1: [
+        ["이용 규정", "PT 수업은 {APT} 입주민 및 외부 회원을 대상으로 운영됩니다. 수강 신청 후 담당 트레이너가 배정되며, 회원과 담당 트레이너 간 개별 일정 조율을 통해 수업이 진행됩니다. 확정된 수업 일정은 아파트홈 앱에 등록되며, 회원은 앱을 통해 수업 일정 및 등록 내역을 확인할 수 있습니다."],
+        ["수업 운영 및 출석", "회원은 사전에 확정된 수업 시간에 맞춰 출석하여야 하며, 개인 사정으로 수업 참여가 어려운 경우 최소 3일 전까지 담당 트레이너에게 통보하여야 합니다. 개인 사정으로 인한 수업 일정 변경 및 연기는 등록 횟수에 따라 제한됩니다. [10회 등록 시: 1회, 20회 등록 시: 2회, 30회 등록 시: 3회] 사전 통보 없이 수업에 불참하는 경우 또는 규정된 사전 통보 기한을 준수하지 않은 경우 해당 수업은 진행된 것으로 간주하여 1회 차감됩니다."],
+        ["안전사고 예방", "회원은 수업 전 건강 상태, 질환 및 부상 여부 등 운동에 영향을 줄 수 있는 사항을 강사에게 알립니다. 수업 중 통증, 어지러움, 호흡 불편 등 이상 증상이 발생하면 즉시 운동을 중단하고 강사에게 알립니다. 강사의 지도 및 시설 안전수칙을 준수하며, 사고 발생 시 책임은 관계 법령 및 귀책사유에 따릅니다."],
+        ["개인 사정으로 인한 양도", "회원의 개인 사정으로 수강권 양도가 가능하며, 양수인은 양도인의 잔여 수업 횟수 및 유효기간 등 기존 계약상의 권리와 의무를 그대로 승계받습니다. 양도 시 30,000원의 양도 수수료가 발생하며, 양도·양수 과정에서 담당 트레이너가 변경될 수 있습니다."],
+        ["휴관 및 기타 규정", "신정, 설날 및 추석 연휴(각 3일), 여름휴가 기간에는 휴점합니다. 운영 상황에 따라 휴점 일정, 임시 휴점, 운영시간 및 담당 트레이너가 변경될 수 있습니다. 그룹 수업 일정은 담당 강사의 개인 사정 또는 회사의 운영 방침에 따라 변경될 수 있으며, 천재지변 및 감염병 발생 등 불가피한 상황에서는 휴업할 수 있습니다. 귀중품은 안내데스크에 보관하여야 하며, 별도로 보관하지 않은 개인 물품의 도난, 훼손 및 분실에 대해서는 회사의 귀책사유가 없는 한 책임지지 않습니다."],
+        ["계약 해지 및 환불", "환불은 등록된 수강권의 총 결제금액에서 이용한 수업에 해당하는 금액을 공제한 후 잔여 금액을 환불합니다. 단, 할인된 수강권 또는 이벤트 등으로 할인을 받을 경우, 정상금액으로 정산하여 환불합니다."],
+        ["개인정보 수집 및 이용 (별도 동의)", "{APT} 피트니스 센터는 고객 관리, 계약서 작성 등 서비스 제공을 위해 최소한의 개인정보(생년월일, 연락처, 주소, 성별 등)를 수집하고 있습니다."],
+      ] };
+      const clausesOf = (C: any) => (MC_TPL[C.tv] || MC_TPL.fit1).map(([h, t]) => [h, t.split("{APT}").join(C.aptName || "")]);
+      const reqIp = () => String(req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim().slice(0, 45);
+      const reqUa = () => clean(req.headers.get("user-agent"), 200);
+      const viaOf = (v: unknown) => ["qr", "link", "app"].includes(String(v)) ? String(v) : "app";
+      const maskMail = (e: unknown) => { const x = String(e || ""); const [a, d] = x.split("@"); return d ? (a.slice(0, 2) + "***@" + d) : ""; };
       const sigOk = (s: string, max = 160000) => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s) && s.length >= 400 && s.length <= max;
       const hash256 = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("");
       if (b.op === "mcMake") {
@@ -1486,7 +1501,7 @@ Deno.serve(async (req) => {
         const ABC = "abcdefghijkmnpqrstuvwxyz23456789"; const id = "mc_" + Array.from(crypto.getRandomValues(new Uint8Array(10))).map((n) => ABC[n % ABC.length]).join("");
         const aptName = apNmM.get(ap) || "";
         const title = (/반도/.test(aptName) ? "반도유보라" : aptName) + " 피트니스 계약서";
-        const D = { id, tv: "fit1", title, aptId: ap, aptName, mid: M ? M.id : "", mname: nm, mphone: ph, mdong: clean(b.dong, 10) || (M ? clean(M.data?.dong, 10) : ""), mho: clean(b.ho, 10) || (M ? clean(M.data?.ho, 10) : ""), terms, ssign, sname: clean(U.name, 20), srole: isAdmin ? "admin" : "trainer", status: "sent", createdAt: now, by: u.id, byName: clean(U.name, 20), fromApp: clean(b.fromApp, 80) };
+        const D = { id, tv: "fit1", title, aptId: ap, aptName, mid: M ? M.id : "", mname: nm, mphone: ph, mdong: clean(b.dong, 10) || (M ? clean(M.data?.dong, 10) : ""), mho: clean(b.ho, 10) || (M ? clean(M.data?.ho, 10) : ""), terms, ssign, sname: clean(U.name, 20), srole: isAdmin ? "admin" : "trainer", status: "sent", createdAt: now, by: u.id, byName: clean(U.name, 20), fromApp: clean(b.fromApp, 80), createIp: reqIp(), createUa: reqUa() };
         const { error } = await sb.from("records").insert({ col: "mContracts", id, apt_id: null, user_id: M ? M.id : null, data: D }); // 단지 관리자가 직접 읽지 못하게 단지 칸은 비워 둬요
         if (error) return json({ error: "계약서를 저장하지 못했어요. 잠시 뒤 다시 해 주세요" }, 500);
         if (M) await addNotis([M.id], `${title}가 도착했어요. 읽고 서명해 주세요`, `/mcontract?id=${id}`);
@@ -1496,7 +1511,24 @@ Deno.serve(async (req) => {
       if (mr && !mr.data?.mid && mr.data?.status === "sent" && mr.data?.by !== u.id && !isAdmin && myTailM.length === 8 && digits(mr.data?.mphone).slice(-8) === myTailM) { await bindM(); mr.data = { ...mr.data, mid: u.id }; }
       if (!mr || !canSeeM(mr.data || {})) return json({ error: "계약서를 찾지 못했어요. 계약서에 적힌 번호로 가입한 계정으로 로그인해 주세요" }, 404);
       const C = mr.data || {};
-      if (b.op === "mcGet") return json({ ok: true, me: u.id, manage: isAdmin, mine: C.mid === u.id, sender: C.by === u.id, c: { ...C, mphone: telFmt(digits(C.mphone)) } });
+      if (b.op === "mcGet") {
+        // 회원 본인이 열 때마다 언제·어디서(QR·링크·앱)·어떤 기기로 열었는지 남겨요
+        if (C.mid === u.id) {
+          const views = [...(Array.isArray(C.views) ? C.views : []), { at: new Date().toISOString(), ip: reqIp(), ua: reqUa(), via: viaOf(b.via) }].slice(-50);
+          C.views = views;
+          await sb.from("records").update({ data: { ...C, views } }).eq("col", "mContracts").eq("id", mr.id);
+        }
+        let verified: boolean | null = null;
+        if (C.status === "signed" && C.hbody) {
+          try {
+            const P = JSON.parse(C.hbody);
+            verified = (await hash256(C.hbody + (C.sign || "") + (C.ssign || ""))) === C.hash && JSON.stringify(P.terms) === JSON.stringify(C.terms) && P.mname === C.mname && P.mphone === C.mphone && P.birth === C.birth && P.clauseHash === (await hash256(JSON.stringify(clausesOf(C))));
+          } catch (e) { verified = false; }
+        }
+        const { views: _v, createIp: _ci, createUa: _cu, signIp: _si, signUa: _su, hbody: _hb, ...pub } = C;
+        const audit = { createdAt: C.createdAt, sname: C.sname, srole: C.srole, createIp: C.createIp || "", createUa: C.createUa || "", views: (Array.isArray(C.views) ? C.views : []), signedAt: C.signedAt || "", signIp: C.signIp || "", signUa: C.signUa || "", signVia: C.signVia || "", acct: C.acct || null, agreeAt: C.agreeAt || [], hash: C.hash || "", verified, cancelledAt: C.cancelledAt || "" };
+        return json({ ok: true, me: u.id, manage: isAdmin, mine: C.mid === u.id, sender: C.by === u.id, clauses: clausesOf(C), c: { ...pub, mphone: telFmt(digits(C.mphone)) }, audit });
+      }
       if (b.op === "mcCancel") {
         if (!isAdmin && C.by !== u.id) return json({ error: "보낸 사람이나 총괄관리자만 취소할 수 있어요" }, 403);
         if (C.status !== "sent") return json({ error: C.status === "signed" ? "서명을 마친 계약서는 취소할 수 없어요" : "이미 취소한 계약서예요" }, 400);
@@ -1520,10 +1552,16 @@ Deno.serve(async (req) => {
       if (age < 0 || age > 120) return json({ error: "생년월일을 다시 확인해 주세요" }, 400);
       if (age < 19) return json({ error: "만 19세 미만은 수강 계약을 할 수 없어요. 담당 강사님께 문의해 주세요", code: "minor" }, 400);
       const mdong = clean(b.dong, 10) || C.mdong || "", mho = clean(b.ho, 10) || C.mho || "";
-      const body = JSON.stringify({ id: C.id, tv: C.tv, title: C.title, aptId: C.aptId, terms: C.terms, mid: C.mid, mname: C.mname, mphone: C.mphone, mdong, mho, birth, gender, agrees, by: C.by, sname: C.sname, signedAt: now });
-      const hash = await hash256(body + sign + (C.ssign || ""));
-      const ua = clean(req.headers.get("user-agent"), 160), ip = String(req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim().slice(0, 45);
-      const nd = { ...C, status: "signed", mdong, mho, birth, gender, agrees, sign, signedAt: now, hash, signUa: ua, signIp: ip, signName: clean(U.name, 20) };
+      // 동의 시각(항목마다), 서명 경로, 서명한 계정 정보를 함께 남겨요
+      const nowMs = Date.parse(now);
+      const agreeAt = (Array.isArray(b.agreeAt) ? b.agreeAt : []).slice(0, 7).map((x: unknown) => { const t = Date.parse(String(x || "")); return Number.isFinite(t) && t <= nowMs + 60000 && t >= nowMs - 7 * 864e5 ? new Date(t).toISOString() : now; });
+      while (agreeAt.length < 7) agreeAt.push(now);
+      const acct = { uid: u.id, name: clean(U.name, 20), provider: clean((Array.isArray(U.providers) ? U.providers : [])[0] || "", 12), email: maskMail(U.email), phoneTail: digits(U.phone).slice(-4), phoneMatch: digits(U.phone).slice(-8) === digits(C.mphone).slice(-8) };
+      const signVia = viaOf(b.via), ua = reqUa(), ip = reqIp();
+      const clauseHash = await hash256(JSON.stringify(clausesOf(C)));
+      const hbody = JSON.stringify({ id: C.id, tv: C.tv, title: C.title, aptId: C.aptId, aptName: C.aptName, terms: C.terms, mid: C.mid, mname: C.mname, mphone: C.mphone, mdong, mho, birth, gender, agrees, agreeAt, by: C.by, sname: C.sname, createdAt: C.createdAt, signedAt: now, signIp: ip, signUa: ua, signVia, acct, clauseHash });
+      const hash = await hash256(hbody + sign + (C.ssign || ""));
+      const nd = { ...C, status: "signed", mdong, mho, birth, gender, agrees, agreeAt, sign, signedAt: now, hash, hbody, clauseHash, signUa: ua, signIp: ip, signVia, acct, signName: clean(U.name, 20) };
       const { error } = await sb.from("records").update({ data: nd }).eq("col", "mContracts").eq("id", mr.id);
       if (error) return json({ error: "서명을 저장하지 못했어요. 잠시 뒤 다시 해 주세요" }, 500);
       const opsM = all.filter((x) => x.data?.role === "admin" && x.data?.status !== "blocked").map((x) => x.id).concat(C.by ? [C.by] : []);
