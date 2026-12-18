@@ -87,6 +87,8 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
 .agr .seg{margin-top:0}.agr .seg button.on.no{border-color:var(--red);background:var(--red-soft);color:var(--red)}
 .agr.bad{border-color:#f5c2c2;background:#fffafa}
 .days{display:flex;gap:5px;margin-top:6px}.days button{flex:1;min-width:0;padding:0;min-height:46px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15.5px}.days button.on{border-color:var(--pri);background:var(--pri-soft);color:#0f5fae}
+.sug{display:grid;gap:6px;margin:-4px 0 10px}.sug small{color:var(--faint);font-size:13.5px}.sug button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15.5px}.sug button b{font-size:16px}.sug button span{color:var(--sub);font-size:14px;width:100%}
+.qrb{text-align:center;margin:14px 0 4px}.qrb b{display:block;font-size:17px;margin-bottom:8px}.qrb .qr{width:220px;height:220px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}.qrb small{display:block;color:var(--sub);font-size:14px;margin-top:8px;word-break:keep-all}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media screen and (max-width:560px){.mt,.mt tbody{display:block}.mt tr{display:grid;grid-template-columns:30% 70%}.mt th,.mt td{display:block;width:auto;border-top:0}.mt tr:first-child th:first-child,.mt tr:first-child td:first-of-type{border-top:1px solid #9ca3af}.mt th{text-align:left}.mt{border-top:1px solid #9ca3af}.mt td{word-break:keep-all}}
 @media print{.mdoc{border:0;border-radius:0;padding:0;margin:0;font-size:10pt;line-height:1.55}.mdoc h1{font-size:15pt;margin-bottom:8pt}.mt{font-size:9.5pt;margin-bottom:8pt}.mt th,.mt td{padding:4pt 4pt}.cl{margin-bottom:6pt;break-inside:avoid}.cl h3{font-size:10.5pt}.sgs{break-inside:avoid}.sg img{height:44px}@page{size:A4;margin:12mm 12mm}}
@@ -188,6 +190,10 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
       data: () => { const o = document.createElement('canvas'); o.width = 480; o.height = Math.round(480 * cv.height / cv.width); o.getContext('2d').drawImage(cv, 0, 0, o.width, o.height); return o.toDataURL('image/png'); },
     };
   }
+  // 회원님 휴대폰 카메라로 찍으면 계약서가 바로 열리는 QR (같이 앉아서 서명할 때)
+  function loadQRG() { return window.qrcode ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/assets/qrgen.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+  const qrHtml = () => `<div class="qrb"><b>회원님 휴대폰으로 찍어 주세요</b><div class="qr" id="qrImg"></div><small>휴대폰 카메라로 찍으면 계약서가 열려요. 회원님 본인 계정으로 로그인해서 서명해요.</small></div>`;
+  async function paintQR(url) { try { await loadQRG(); const q = qrcode(0, 'M'); q.addData(url); q.make(); const el = document.getElementById('qrImg'); if (el) el.innerHTML = q.createSvgTag(8, 2).replace(/width="\d+px" height="\d+px"/, 'width="100%" height="100%"'); } catch (e) { const el = document.getElementById('qrImg'); if (el) el.textContent = 'QR을 그리지 못했어요. 링크를 보내 주세요'; } }
   const padHtml = (id, t) => `<div class="pad" id="${id}"><canvas></canvas><span>${esc(t || '여기에 서명')}</span></div><button class="go gh" type="button" data-clr="${id}" style="min-height:44px;margin-top:8px">서명 지우기</button>`;
 
   // ── 목록 ──
@@ -229,9 +235,10 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     $app.innerHTML = head('수강 계약서 보내기') + `
       <div class="box f stp"><h3><em>1</em>어느 회원인가요?</h3>
         ${T.length > 1 ? `<label>단지<select id="fApt">${T.map((a) => `<option value="${esc(a.id)}" ${a.id === FORM.aptId ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>` : `<input type="hidden" id="fApt" value="${esc(FORM.aptId)}">`}
-        <div class="two"><label>회원 이름<input id="fN" maxlength="20" placeholder="예: 김영희" value="${esc(FORM.name)}"></label><label>휴대폰<input id="fPh" inputmode="tel" maxlength="13" placeholder="010-1234-5678" value="${esc(FORM.phone)}"></label></div>
+        <div class="two"><label>회원 이름<input id="fN" maxlength="20" placeholder="예: 김영희" autocomplete="off" value="${esc(FORM.name)}"></label><label>휴대폰<input id="fPh" inputmode="tel" maxlength="13" placeholder="뒷자리 4개만 써도 돼요" autocomplete="off" value="${esc(FORM.phone)}"></label></div>
+        <div class="sug" id="fSug"></div>
         <div class="two"><label>동 <small>(외부 회원은 비워 두세요)</small><input id="fDo" inputmode="numeric" maxlength="10" placeholder="예: 101" value="${esc(FORM.dong)}"></label><label>호<input id="fHo" inputmode="numeric" maxlength="10" placeholder="예: 1203" value="${esc(FORM.ho)}"></label></div>
-        <p class="hint">이 번호로 가입한 회원에게 바로 도착해요. 가입 전이면 가입하는 순간 연결돼요.</p></div>
+        <p class="hint">이름 두 글자나 번호 네 자리만 쓰면 회원 목록이 떠요. 누르면 동·호수와 번호가 채워져요.</p></div>
       <div class="box f stp"><h3><em>2</em>어떤 수업인가요?</h3>
         <label style="margin-bottom:4px">수강 종목</label><div class="seg" style="margin-bottom:${isOtherKind ? 8 : 12}px">${KINDS.map((k) => `<button type="button" data-kind="${esc(k)}" class="${!isOtherKind && FORM.kind === k ? 'on' : ''}">${esc(k)}</button>`).join('')}<button type="button" data-kind="" class="${isOtherKind ? 'on' : ''}">직접 쓰기</button></div>
         ${isOtherKind ? `<label><input id="fK" maxlength="30" placeholder="예: 헬스 PT + 필라테스" value="${esc(FORM.kind)}"></label>` : ''}
@@ -250,6 +257,11 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     $app.querySelectorAll('[data-clr]').forEach((b) => b.onclick = () => PADS.s.clear());
     const re = () => { readForm(); const keep = PADS.s && PADS.s.ok() ? PADS.s.data() : ''; renderNew(); if (keep) PADS.s.load(keep); };
     document.getElementById('fApt').onchange = () => re();
+    // 이름·번호 일부로 회원 찾기
+    let fT = 0, fSeq = 0;
+    const sug = document.getElementById('fSug');
+    const find = (v) => { clearTimeout(fT); const q = String(v || '').trim(); const ok = q.replace(/\D/g, '').length >= 4 || q.replace(/[\s\d-]/g, '').length >= 2; if (!ok) { sug.innerHTML = ''; return; } fT = setTimeout(async () => { const my = ++fSeq; const j = await call({ op: 'mcFind', aptId: document.getElementById('fApt').value, q }); if (my !== fSeq) return; const L2 = (j && j.list) || []; sug.innerHTML = L2.length ? `<small>눌러서 고르세요</small>` + L2.map((m, i) => `<button type="button" data-pick="${i}"><b>${esc(m.name)}</b> ${esc(m.phone)}<span>${esc([m.dong && m.dong + '동', m.ho && m.ho + '호'].filter(Boolean).join(' ') || (m.outsider ? '외부 회원' : ''))}${m.acct ? '' : ' · 가입 전'}</span></button>`).join('') : `<small>찾는 회원이 없어요. 이름과 번호를 직접 써 주세요.</small>`; sug.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => { const m = L2[Number(b.dataset.pick)]; const setV = (id, v) => { const e2 = document.getElementById(id); if (e2) e2.value = v || ''; }; setV('fN', m.name); setV('fPh', m.phone); setV('fDo', m.dong); setV('fHo', m.ho); reKeep(); toast(m.name + ' 회원님 정보를 채웠어요'); }); }, 400); };
+    ['fN', 'fPh'].forEach((id) => { const el = document.getElementById(id); el.addEventListener('input', () => find(el.value)); });
     $app.querySelectorAll('[data-kind]').forEach((b) => b.onclick = () => { readForm(); FORM.kindOther = !b.dataset.kind; FORM.kind = b.dataset.kind || (KINDS.includes(FORM.kind) ? '' : FORM.kind); reKeep(); });
     $app.querySelectorAll('[data-cnt]').forEach((b) => b.onclick = () => { readForm(); FORM.countOther = !b.dataset.cnt; FORM.count = b.dataset.cnt || (COUNTS.includes(String(FORM.count)) ? '' : FORM.count); reKeep(); });
     $app.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { readForm(); const d = b.dataset.day; FORM.days = FORM.days.includes(d) ? FORM.days.filter((x) => x !== d) : WD.filter((x) => x === d || FORM.days.includes(x)); reKeep(); });
@@ -293,8 +305,9 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
       if (j.error) { s.disabled = false; s.textContent = '다시 보내기'; return toast(j.error); }
       const text = `[아파트홈] ${title}\n${FORM.name} 회원님, 수강 계약서가 도착했어요.\n아래 링크를 눌러 내용을 확인하고 서명해 주세요.\n${j.link}`;
       $app.innerHTML = head('계약서를 보냈어요') + `<div class="box"><h2>${esc(FORM.name)} 회원님 계약서</h2>${j.matched ? `<p>✅ 이 번호로 가입한 <b>${esc(j.matched.name)}</b> 회원님께 알림이 갔어요. 회원님이 서명하면 알림으로 알려 드려요.</p>` : `<p>아직 이 번호로 가입한 회원이 없어요. 아래 메시지를 카톡으로 보내 주세요. 회원님이 카카오·네이버로 가입하면 계약서가 자동으로 연결돼요.</p>`}
+        ${qrHtml()}
         <div class="warn" style="white-space:pre-wrap;word-break:break-all;margin-top:12px">${esc(text)}</div><button class="go" data-copy="${esc(text)}">카톡 보낼 메시지 복사</button><a class="go gh" href="/mcontract?id=${esc(j.id)}">계약서 보기</a><a class="go gh" href="/mcontract">목록으로</a></div>`;
-      bindTop(); window.scrollTo(0, 0);
+      bindTop(); window.scrollTo(0, 0); paintQR(j.link);
       $app.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('복사했어요. 카톡에 붙여 넣어 보내세요'); } catch (e) { prompt('길게 눌러 복사하세요', b.dataset.copy); } });
     };
   }
@@ -314,6 +327,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
         <div class="kv"><span>수강</span><b>${esc(t.kind)} ${esc(String(t.count))}회</b><span>수강료</span><b>${esc(won(t.fee))}</b><span>기간</span><b>${esc(ymdDot(t.start))} ~ ${esc(ymdDot(t.end))}</b><span>담당</span><b>${esc(C.sname || '')}</b></div>
         <ol class="how2"><li>아래 계약서를 읽어 주세요</li><li>맨 아래에서 생년월일·성별을 넣고 항목마다 <b>동의</b>를 눌러 주세요</li><li>손가락으로 서명하고 <b>서명 제출</b>을 누르면 끝</li></ol>
         <button class="go" id="toSign">서명하러 바로 가기 ↓</button><p class="hint" style="margin:8px 0 0">궁금한 점은 서명 전에 담당 강사님이나 운영사(010-9465-0199)에 물어봐 주세요.</p></div>` : '') +
+      ((j.sender || j.manage) && C.status === 'sent' ? `<div class="box noprint">${qrHtml()}</div>` : '') +
       docHtml(C) +
       (canSign ? signBoxHtml() : '') +
       `<div class="noprint">${C.status === 'signed' ? '<button class="go" id="pdf">PDF로 저장·인쇄</button>' : ''}${(j.manage || j.sender) && C.status === 'sent' ? '<button class="go rd" id="cancel">이 계약서 취소하기</button>' : ''}<a class="go gh" href="/mcontract" id="toList">계약서 목록</a></div>`;
@@ -322,6 +336,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     const pdf = document.getElementById('pdf'); if (pdf) pdf.onclick = () => { document.title = `수강계약서_${C.mname}_${(C.signedAt || '').slice(0, 10)}`; window.print(); };
     document.getElementById('toList').onclick = (e) => { e.preventDefault(); history.pushState(null, '', '/mcontract'); loadList(); };
     const cc = document.getElementById('cancel'); if (cc) cc.onclick = async () => { if (!confirm('이 계약서를 취소할까요? 회원님은 더 이상 서명할 수 없어요.')) return; const r = await call({ op: 'mcCancel', id }); if (r.error) return toast(r.error); toast('계약서를 취소했어요'); openC(id); };
+    if ((j.sender || j.manage) && C.status === 'sent') paintQR('https://apt-home.co.kr/mcontract?id=' + C.id);
     if (canSign) bindSign(id);
   }
   let AG = [];

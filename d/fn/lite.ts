@@ -1166,7 +1166,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (b.op === "myClass" || b.op === "assignApp" || b.op === "assignProg" || b.op === "revealPhone" || b.op === "attend" || b.op === "attendQR" || b.op === "history" || b.op === "moveApp" || b.op === "trQs" || b.op === "trAsk" || b.op === "trReply" || b.op === "trDone" || b.op === "offNotice" || b.op === "classQR" || b.op === "fwdTrainer" || b.op === "trUp" || b.op === "svReport" || b.op === "svShare" || b.op === "roster" || b.op === "rosterAct" || b.op === "rosterLogs" || b.op === "attendMany" || b.op === "myTodo" || b.op === "todoPass" || b.op === "todoPeople" || b.op === "otList" || b.op === "otAssign" || b.op === "otAuto" || b.op === "otSet" || b.op === "otRule" || b.op === "otStep" || b.op === "ctList" || b.op === "ctMake" || b.op === "ctGet" || b.op === "ctSign" || b.op === "ctCancel" || b.op === "ctMine" || b.op === "ctSealGet" || b.op === "ctSealSet" || b.op === "mcList" || b.op === "mcMake" || b.op === "mcGet" || b.op === "mcSign" || b.op === "mcCancel" || b.op === "mcMine" || b.op === "mcPrefill") {
+  if (b.op === "myClass" || b.op === "assignApp" || b.op === "assignProg" || b.op === "revealPhone" || b.op === "attend" || b.op === "attendQR" || b.op === "history" || b.op === "moveApp" || b.op === "trQs" || b.op === "trAsk" || b.op === "trReply" || b.op === "trDone" || b.op === "offNotice" || b.op === "classQR" || b.op === "fwdTrainer" || b.op === "trUp" || b.op === "svReport" || b.op === "svShare" || b.op === "roster" || b.op === "rosterAct" || b.op === "rosterLogs" || b.op === "attendMany" || b.op === "myTodo" || b.op === "todoPass" || b.op === "todoPeople" || b.op === "otList" || b.op === "otAssign" || b.op === "otAuto" || b.op === "otSet" || b.op === "otRule" || b.op === "otStep" || b.op === "ctList" || b.op === "ctMake" || b.op === "ctGet" || b.op === "ctSign" || b.op === "ctCancel" || b.op === "ctMine" || b.op === "ctSealGet" || b.op === "ctSealSet" || b.op === "mcList" || b.op === "mcMake" || b.op === "mcGet" || b.op === "mcSign" || b.op === "mcCancel" || b.op === "mcMine" || b.op === "mcPrefill" || b.op === "mcFind") {
     const roleSets = (V: any) => {
       const tr = new Set<string>(), st = new Set<string>();
       if (V.status === "approved" && V.aptId) { if (V.role === "trainer") tr.add(V.aptId); if (V.role === "staff") st.add(V.aptId); }
@@ -1396,7 +1396,7 @@ Deno.serve(async (req) => {
     }
 
     // ── 회원 수강 계약서: 강사·총괄관리자가 수강 조건을 넣고 담당자 서명을 해서 보내면, 회원이 앱에서 읽고 항목마다 동의한 뒤 서명해요 ──
-    if (b.op === "mcList" || b.op === "mcMake" || b.op === "mcGet" || b.op === "mcSign" || b.op === "mcCancel" || b.op === "mcMine" || b.op === "mcPrefill") {
+    if (b.op === "mcList" || b.op === "mcMake" || b.op === "mcGet" || b.op === "mcSign" || b.op === "mcCancel" || b.op === "mcMine" || b.op === "mcPrefill" || b.op === "mcFind") {
       const { data: apsM } = await sb.from("records").select("id,data").eq("col", "apartments");
       const apNmM = new Map(((apsM || []) as any[]).map((a) => [a.id, clean(a.data?.name, 40)]));
       const liveM = ((apsM || []) as any[]).filter((a) => !a.data?.test && !a.data?.parentApt && !a.data?.ended).map((a) => a.id);
@@ -1425,6 +1425,32 @@ Deno.serve(async (req) => {
         const D = A.data || {}, k = b.kind === "p" ? "p" : "h", ap = String(A.apt_id || D.aptId || "");
         if (!isAdmin && D.ot?.[k]?.tid !== u.id) return json({ error: "담당 회원만 불러올 수 있어요" }, 403);
         return json({ ok: true, m: { aptId: ap, name: clean(D.name, 20), phone: telFmt(digits(D.phone)), dong: clean(D.dong, 10), ho: clean(D.ho, 10), kind: k === "p" ? "필라테스" : "헬스 PT" } });
+      }
+      if (b.op === "mcFind") {
+        // 계약서 쓸 때 이름이나 번호 일부로 그 단지 회원을 찾아 줘요(그 단지 강사·총괄관리자만, 찾을 때마다 기록을 남겨요)
+        const ap = clean(b.aptId, 60);
+        if (!makeApts.includes(ap)) return json({ error: "이 단지 강사만 찾을 수 있어요" }, 403);
+        const raw = clean(b.q, 20), qd = raw.replace(/\D/g, ""), qn = raw.replace(/[\s\d-]/g, "");
+        const byPhone = qd.length >= 4, byName = !byPhone && qn.length >= 2;
+        if (!byPhone && !byName) return json({ ok: true, list: [] });
+        const hitQ = (name: string, ph: string) => byPhone ? digits(ph).includes(qd) : String(name || "").replace(/\s/g, "").includes(qn);
+        const out = new Map<string, any>();
+        const inApt = (V: any) => V.aptId === ap || (V.memberships || []).some((m: any) => m.aptId === ap && m.status !== "rejected");
+        all.filter((x) => x.id !== u.id && x.data?.role !== "admin" && !["blocked", "rejected"].includes(String(x.data?.status || "")) && inApt(x.data || {}) && hitQ(x.data?.name, x.data?.phone)).forEach((x) => {
+          const t8 = digits(x.data?.phone).slice(-8); if (t8.length !== 8 || out.has(t8)) return;
+          out.set(t8, { name: clean(x.data?.name, 20), phone: telFmt(digits(x.data?.phone)), dong: clean(x.data?.dong, 10), ho: clean(x.data?.ho, 10), acct: true, outsider: !!x.data?.outsider });
+        });
+        const { data: las } = await sb.from("records").select("id,data").eq("col", "liteApps").eq("apt_id", ap);
+        ((las || []) as any[]).filter((r) => !["cancelled", "canceled", "rejected", "deleted"].includes(String(r.data?.status || "")) && hitQ(r.data?.name, r.data?.phone)).forEach((r) => {
+          const t8 = digits(r.data?.phone).slice(-8); if (t8.length !== 8 || out.has(t8)) return;
+          out.set(t8, { name: clean(r.data?.name, 20), phone: telFmt(digits(r.data?.phone)), dong: clean(r.data?.dong, 10), ho: clean(r.data?.ho, 10), acct: false, outsider: !!r.data?.outsider });
+        });
+        const list = [...out.values()].sort((x, y) => Number(y.acct) - Number(x.acct) || x.name.localeCompare(y.name, "ko")).slice(0, 8);
+        if (list.length) {
+          const now = new Date().toISOString(), lid = crypto.randomUUID();
+          await sb.from("records").insert({ col: "piiLogs", id: lid, apt_id: ap, user_id: u.id, extra: null, data: { id: lid, by: u.id, name: clean(U.name, 20), role: clean(U.role, 12), act: "view", n: list.length, what: `수강 계약서 회원 찾기 · ${apNmM.get(ap) || ""} · ${byPhone ? "번호" : "이름"} 검색`, page: "mcontract", at: now, savedAt: now } });
+        }
+        return json({ ok: true, list });
       }
       if (b.op === "mcList") {
         await bindM();
