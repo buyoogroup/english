@@ -89,6 +89,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
 .days{display:flex;gap:5px;margin-top:6px}.days button{flex:1;min-width:0;padding:0;min-height:46px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15.5px}.days button.on{border-color:var(--pri);background:var(--pri-soft);color:#0f5fae}
 .sug{display:grid;gap:6px;margin:-4px 0 10px}.sug small{color:var(--faint);font-size:13.5px}.sug button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15.5px}.sug button b{font-size:16px}.sug button span{color:var(--sub);font-size:14px;width:100%}
 .qrb{text-align:center;margin:14px 0 4px}.qrb b{display:block;font-size:17px;margin-bottom:8px}.qrb .qr{width:220px;height:220px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}.qrb small{display:block;color:var(--sub);font-size:14px;margin-top:8px;word-break:keep-all}
+.sendb{margin-top:4px}.sendb .go{margin-top:8px;font-size:16px}.go.kk{background:#fee500;color:#191600}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media screen and (max-width:560px){.mt,.mt tbody{display:block}.mt tr{display:grid;grid-template-columns:30% 70%}.mt th,.mt td{display:block;width:auto;border-top:0}.mt tr:first-child th:first-child,.mt tr:first-child td:first-of-type{border-top:1px solid #9ca3af}.mt th{text-align:left}.mt{border-top:1px solid #9ca3af}.mt td{word-break:keep-all}}
 @media print{.mdoc{border:0;border-radius:0;padding:0;margin:0;font-size:10pt;line-height:1.55}.mdoc h1{font-size:15pt;margin-bottom:8pt}.mt{font-size:9.5pt;margin-bottom:8pt}.mt th,.mt td{padding:4pt 4pt}.cl{margin-bottom:6pt;break-inside:avoid}.cl h3{font-size:10.5pt}.sgs{break-inside:avoid}.sg img{height:44px}@page{size:A4;margin:12mm 12mm}}
@@ -194,6 +195,13 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
   function loadQRG() { return window.qrcode ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/assets/qrgen.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
   const qrHtml = () => `<div class="qrb"><b>회원님 휴대폰으로 찍어 주세요</b><div class="qr" id="qrImg"></div><small>휴대폰 카메라로 찍으면 계약서가 열려요. 회원님 본인 계정으로 로그인해서 서명해요.</small></div>`;
   async function paintQR(url) { try { await loadQRG(); const q = qrcode(0, 'M'); q.addData(url); q.make(); const el = document.getElementById('qrImg'); if (el) el.innerHTML = q.createSvgTag(8, 2).replace(/width="\d+px" height="\d+px"/, 'width="100%" height="100%"'); } catch (e) { const el = document.getElementById('qrImg'); if (el) el.textContent = 'QR을 그리지 못했어요. 링크를 보내 주세요'; } }
+  // 회원님께 문자·카톡으로 보내기 (문자는 번호와 내용이 채워진 문자 창이 열리고, 카톡은 휴대폰 공유 창에서 카카오톡을 고르면 돼요)
+  const msgText = (title, name, link) => `[아파트홈] ${title}\n${name} 회원님, 수강 계약서가 도착했어요.\n아래 링크를 눌러 내용을 확인하고 서명해 주세요.\n${link}`;
+  const sendBtns = (phone, text) => `<div class="two sendb"><a class="go" href="sms:${esc(String(phone || '').replace(/\D/g, ''))}${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}">💬 문자로 보내기</a><button class="go kk" type="button" data-share="${esc(text)}">카톡으로 보내기</button></div><button class="go gh" type="button" data-copy="${esc(text)}">보낼 내용 복사</button>`;
+  function bindSend() {
+    $app.querySelectorAll('[data-share]').forEach((b) => b.onclick = async () => { const t = b.dataset.share; if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(t); toast('복사했어요. 카톡을 열어 회원님께 붙여 넣어 보내세요'); } catch (e) { prompt('길게 눌러 복사하세요', t); } });
+    $app.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('복사했어요. 카톡이나 문자에 붙여 넣어 보내세요'); } catch (e) { prompt('길게 눌러 복사하세요', b.dataset.copy); } });
+  }
   const padHtml = (id, t) => `<div class="pad" id="${id}"><canvas></canvas><span>${esc(t || '여기에 서명')}</span></div><button class="go gh" type="button" data-clr="${id}" style="min-height:44px;margin-top:8px">서명 지우기</button>`;
 
   // ── 목록 ──
@@ -303,12 +311,11 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
       s.disabled = true; s.textContent = '보내는 중…';
       const j = await call({ op: 'mcMake', aptId: FORM.aptId, name: FORM.name, phone: FORM.phone, dong: FORM.dong.trim(), ho: FORM.ho.trim(), kind: FORM.kind, days: c.terms.days, time: c.terms.time, count, fee, pay: FORM.pay, reg: FORM.reg, start: FORM.start, end: FORM.end, sign: SDATA, fromApp: FORM.fromApp });
       if (j.error) { s.disabled = false; s.textContent = '다시 보내기'; return toast(j.error); }
-      const text = `[아파트홈] ${title}\n${FORM.name} 회원님, 수강 계약서가 도착했어요.\n아래 링크를 눌러 내용을 확인하고 서명해 주세요.\n${j.link}`;
+      const text = msgText(title, FORM.name, j.link);
       $app.innerHTML = head('계약서를 보냈어요') + `<div class="box"><h2>${esc(FORM.name)} 회원님 계약서</h2>${j.matched ? `<p>✅ 이 번호로 가입한 <b>${esc(j.matched.name)}</b> 회원님께 알림이 갔어요. 회원님이 서명하면 알림으로 알려 드려요.</p>` : `<p>아직 이 번호로 가입한 회원이 없어요. 아래 메시지를 카톡으로 보내 주세요. 회원님이 카카오·네이버로 가입하면 계약서가 자동으로 연결돼요.</p>`}
         ${qrHtml()}
-        <div class="warn" style="white-space:pre-wrap;word-break:break-all;margin-top:12px">${esc(text)}</div><button class="go" data-copy="${esc(text)}">카톡 보낼 메시지 복사</button><a class="go gh" href="/mcontract?id=${esc(j.id)}">계약서 보기</a><a class="go gh" href="/mcontract">목록으로</a></div>`;
-      bindTop(); window.scrollTo(0, 0); paintQR(j.link);
-      $app.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('복사했어요. 카톡에 붙여 넣어 보내세요'); } catch (e) { prompt('길게 눌러 복사하세요', b.dataset.copy); } });
+        <p style="margin:14px 0 0;font-weight:800;color:var(--text)">나중에 서명하신다면 회원님께 보내 주세요</p>${sendBtns(FORM.phone, text)}<a class="go gh" href="/mcontract?id=${esc(j.id)}">계약서 보기</a><a class="go gh" href="/mcontract">목록으로</a></div>`;
+      bindTop(); window.scrollTo(0, 0); paintQR(j.link); bindSend();
     };
   }
 
@@ -327,7 +334,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
         <div class="kv"><span>수강</span><b>${esc(t.kind)} ${esc(String(t.count))}회</b><span>수강료</span><b>${esc(won(t.fee))}</b><span>기간</span><b>${esc(ymdDot(t.start))} ~ ${esc(ymdDot(t.end))}</b><span>담당</span><b>${esc(C.sname || '')}</b></div>
         <ol class="how2"><li>아래 계약서를 읽어 주세요</li><li>맨 아래에서 생년월일·성별을 넣고 항목마다 <b>동의</b>를 눌러 주세요</li><li>손가락으로 서명하고 <b>서명 제출</b>을 누르면 끝</li></ol>
         <button class="go" id="toSign">서명하러 바로 가기 ↓</button><p class="hint" style="margin:8px 0 0">궁금한 점은 서명 전에 담당 강사님이나 운영사(010-9465-0199)에 물어봐 주세요.</p></div>` : '') +
-      ((j.sender || j.manage) && C.status === 'sent' ? `<div class="box noprint">${qrHtml()}</div>` : '') +
+      ((j.sender || j.manage) && C.status === 'sent' ? `<div class="box noprint">${qrHtml()}<p style="margin:14px 0 0;font-weight:800;color:var(--text)">회원님께 보내기</p>${sendBtns(C.mphone, msgText(C.title || '수강 계약서', C.mname, 'https://apt-home.co.kr/mcontract?id=' + C.id))}</div>` : '') +
       docHtml(C) +
       (canSign ? signBoxHtml() : '') +
       `<div class="noprint">${C.status === 'signed' ? '<button class="go" id="pdf">PDF로 저장·인쇄</button>' : ''}${(j.manage || j.sender) && C.status === 'sent' ? '<button class="go rd" id="cancel">이 계약서 취소하기</button>' : ''}<a class="go gh" href="/mcontract" id="toList">계약서 목록</a></div>`;
@@ -336,7 +343,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     const pdf = document.getElementById('pdf'); if (pdf) pdf.onclick = () => { document.title = `수강계약서_${C.mname}_${(C.signedAt || '').slice(0, 10)}`; window.print(); };
     document.getElementById('toList').onclick = (e) => { e.preventDefault(); history.pushState(null, '', '/mcontract'); loadList(); };
     const cc = document.getElementById('cancel'); if (cc) cc.onclick = async () => { if (!confirm('이 계약서를 취소할까요? 회원님은 더 이상 서명할 수 없어요.')) return; const r = await call({ op: 'mcCancel', id }); if (r.error) return toast(r.error); toast('계약서를 취소했어요'); openC(id); };
-    if ((j.sender || j.manage) && C.status === 'sent') paintQR('https://apt-home.co.kr/mcontract?id=' + C.id);
+    if ((j.sender || j.manage) && C.status === 'sent') { paintQR('https://apt-home.co.kr/mcontract?id=' + C.id); bindSend(); }
     if (canSign) bindSign(id);
   }
   let AG = [];
