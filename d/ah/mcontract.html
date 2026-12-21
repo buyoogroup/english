@@ -92,6 +92,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
 .sendb{margin-top:4px}.sendb .go{margin-top:8px;font-size:16px}.go.kk{background:#fee500;color:#191600}
 .audit{margin-top:22px;padding-top:16px;border-top:2px dashed #cbd5e1}.audit h2{font-size:17px;margin:0 0 6px;text-align:center}.au-lead{font-size:13px;color:#374151;margin:0 0 10px;text-align:justify;word-break:keep-all}.mt.au th{width:22%;font-size:12.5px}.mt.au td{font-size:12.5px;font-weight:500;line-height:1.6}.hash{font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all;color:#4b5563}
 .go.face{background:#0b7a5a;font-size:17.5px;min-height:58px;display:flex;align-items:center;justify-content:center;text-decoration:none}.facew{font-size:16px;line-height:1.6}
+.evt{display:block;width:100%;text-align:left;margin:2px 0 8px;padding:12px 14px;border-radius:14px;border:1.5px dashed #f59e0b;background:#fffbeb;color:#92400e;font-weight:800;font-size:15.5px}.evt small{font-weight:700;color:#b45309}.evt.on{border-style:solid;background:#fef3c7}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media screen and (max-width:560px){.mt,.mt tbody{display:block}.mt tr{display:grid;grid-template-columns:30% 70%}.mt th,.mt td{display:block;width:auto;border-top:0}.mt tr:first-child th:first-child,.mt tr:first-child td:first-of-type{border-top:1px solid #9ca3af}.mt th{text-align:left}.mt{border-top:1px solid #9ca3af}.mt td{word-break:keep-all}}
 @media print{.audit{break-before:page;border-top:0;margin-top:0;padding-top:0}.mt.au th,.mt.au td{font-size:9pt}.mdoc{border:0;border-radius:0;padding:0;margin:0;font-size:10pt;line-height:1.55}.mdoc h1{font-size:15pt;margin-bottom:8pt}.mt{font-size:9.5pt;margin-bottom:8pt}.mt th,.mt td{padding:4pt 4pt}.cl{margin-bottom:6pt;break-inside:avoid}.cl h3{font-size:10.5pt}.sgs{break-inside:avoid}.sg img{height:44px}@page{size:A4;margin:12mm 12mm}}
@@ -117,6 +118,8 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
   const kDay = (n) => new Date(Date.now() + 9 * 36e5 + (n || 0) * 864e5).toISOString().slice(0, 10);
   const addMonths = (d, m) => { const x = new Date(Date.parse(d + 'T00:00:00Z')); x.setUTCMonth(x.getUTCMonth() + m); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); };
   const WD = ['월', '화', '수', '목', '금', '토', '일'];
+  // 반도유보라 새해 이벤트: 15회 735,000원 (2027년 1월 29일까지)
+  const EVT_ON = () => kDay(0) <= '2027-01-29';
   const Q = new URLSearchParams(location.search);
   const VIA = ['qr', 'link'].includes(Q.get('v')) ? Q.get('v') : 'app';
   const FACE = Q.get('face') === '1';
@@ -280,9 +283,9 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
   }
   function renderNew() {
     const T = L.apts || [];
-    const KINDS = ['헬스 PT', '필라테스'], COUNTS = ['10', '20', '30'];
+    const KINDS = ['헬스 PT', '필라테스'], COUNTS = ['10', '20', '30', '15'].filter((c) => c !== '15');
     const isOtherKind = FORM.kindOther || (FORM.kind && !KINDS.includes(FORM.kind));
-    const isOtherCount = FORM.countOther || (FORM.count && !COUNTS.includes(String(FORM.count)));
+    const isOtherCount = FORM.countOther || (FORM.count && !COUNTS.includes(String(FORM.count)) && !(EVT_ON() && String(FORM.count) === '15'));
     $app.innerHTML = head('수강 계약서 보내기') + `
       <div class="box f stp"><h3><em>1</em>어느 회원인가요?</h3>
         ${T.length > 1 ? `<label>단지<select id="fApt">${T.map((a) => `<option value="${esc(a.id)}" ${a.id === FORM.aptId ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>` : `<input type="hidden" id="fApt" value="${esc(FORM.aptId)}">`}
@@ -295,7 +298,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
         ${isOtherKind ? `<label><input id="fK" maxlength="30" placeholder="예: 헬스 PT + 필라테스" value="${esc(FORM.kind)}"></label>` : ''}
         <label style="margin-bottom:4px">수강 요일 <small>(여러 개 고를 수 있어요)</small></label><div class="days" style="margin-bottom:12px">${WD.map((d) => `<button type="button" data-day="${d}" class="${FORM.days.includes(d) ? 'on' : ''}">${d}</button>`).join('')}</div>
         <div class="two"><label>수업 시간<input id="fT" maxlength="40" placeholder="예: 저녁 7시" value="${esc(FORM.time)}"></label><label>수강료(원)<input id="fF" inputmode="numeric" placeholder="예: 500,000" value="${esc(FORM.fee ? Number(String(FORM.fee).replace(/\D/g, '')).toLocaleString('ko-KR') : '')}"></label></div>
-        <label style="margin-bottom:4px">수강 횟수</label><div class="seg" style="margin-bottom:${isOtherCount ? 8 : 12}px">${COUNTS.map((c) => `<button type="button" data-cnt="${c}" class="${!isOtherCount && String(FORM.count) === c ? 'on' : ''}">${c}회</button>`).join('')}<button type="button" data-cnt="" class="${isOtherCount ? 'on' : ''}">직접</button></div>
+        <label style="margin-bottom:4px">수강 횟수</label>${EVT_ON() ? `<button type="button" class="evt ${String(FORM.count) === '15' ? 'on' : ''}" data-evt="1">🎉 새해 이벤트 15회 · 735,000원 <small>(1월 29일까지)</small></button>` : ''}<div class="seg" style="margin-bottom:${isOtherCount ? 8 : 12}px">${COUNTS.map((c) => `<button type="button" data-cnt="${c}" class="${!isOtherCount && String(FORM.count) === c ? 'on' : ''}">${c}회</button>`).join('')}<button type="button" data-cnt="" class="${isOtherCount ? 'on' : ''}">직접</button></div>
         ${isOtherCount ? `<label><input id="fC" inputmode="numeric" maxlength="3" placeholder="횟수(숫자)" value="${esc(FORM.count)}"></label>` : ''}
         <label style="margin-bottom:4px">결제 방법</label><div class="seg" style="margin-bottom:12px">${[['card', '카드'], ['bank', '계좌이체']].map(([v, t]) => `<button type="button" data-pay="${v}" class="${FORM.pay === v ? 'on' : ''}">${t}</button>`).join('')}</div>
         <label style="margin-bottom:4px">등록 구분</label><div class="seg" style="margin-bottom:12px">${[['new', '신규'], ['re', '재등록']].map(([v, t]) => `<button type="button" data-reg="${v}" class="${FORM.reg === v ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -314,6 +317,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     const find = (v) => { clearTimeout(fT); const q = String(v || '').trim(); const ok = q.replace(/\D/g, '').length >= 4 || q.replace(/[\s\d-]/g, '').length >= 2; if (!ok) { sug.innerHTML = ''; return; } fT = setTimeout(async () => { const my = ++fSeq; const j = await call({ op: 'mcFind', aptId: document.getElementById('fApt').value, q }); if (my !== fSeq) return; const L2 = (j && j.list) || []; sug.innerHTML = L2.length ? `<small>눌러서 고르세요</small>` + L2.map((m, i) => `<button type="button" data-pick="${i}"><b>${esc(m.name)}</b> ${esc(m.phone)}<span>${esc([m.dong && m.dong + '동', m.ho && m.ho + '호'].filter(Boolean).join(' ') || (m.outsider ? '외부 회원' : ''))}${m.acct ? '' : ' · 가입 전'}</span></button>`).join('') : `<small>찾는 회원이 없어요. 이름과 번호를 직접 써 주세요.</small>`; sug.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => { const m = L2[Number(b.dataset.pick)]; const setV = (id, v) => { const e2 = document.getElementById(id); if (e2) e2.value = v || ''; }; setV('fN', m.name); setV('fPh', m.phone); setV('fDo', m.dong); setV('fHo', m.ho); reKeep(); toast(m.name + ' 회원님 정보를 채웠어요'); }); }, 400); };
     ['fN', 'fPh'].forEach((id) => { const el = document.getElementById(id); el.addEventListener('input', () => find(el.value)); });
     $app.querySelectorAll('[data-kind]').forEach((b) => b.onclick = () => { readForm(); FORM.kindOther = !b.dataset.kind; FORM.kind = b.dataset.kind || (KINDS.includes(FORM.kind) ? '' : FORM.kind); reKeep(); });
+    $app.querySelectorAll('[data-evt]').forEach((b) => b.onclick = () => { const fe2 = document.getElementById('fF'); if (fe2) fe2.value = '735,000'; readForm(); FORM.countOther = false; FORM.count = '15'; reKeep(); toast('새해 이벤트 15회 · 735,000원을 넣었어요'); });
     $app.querySelectorAll('[data-cnt]').forEach((b) => b.onclick = () => { readForm(); FORM.countOther = !b.dataset.cnt; FORM.count = b.dataset.cnt || (COUNTS.includes(String(FORM.count)) ? '' : FORM.count); reKeep(); });
     $app.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { readForm(); const d = b.dataset.day; FORM.days = FORM.days.includes(d) ? FORM.days.filter((x) => x !== d) : WD.filter((x) => x === d || FORM.days.includes(x)); reKeep(); });
     $app.querySelectorAll('[data-pay]').forEach((b) => b.onclick = () => { readForm(); FORM.pay = b.dataset.pay; reKeep(); });

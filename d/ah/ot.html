@@ -339,7 +339,7 @@ table.t tr.sum td{font-weight:800;background:#f7f9fc}
           <div class="pm-h"><b>${esc(m.name)}</b><small>${esc(KN[m.k])} · ${esc([m.dong && m.dong + '동', m.ho && m.ho + '호'].filter(Boolean).join(' ') || '외부 회원')}${D.role === 'manage' ? ' · 담당 ' + esc(m.tname) : ''}</small></div>
           <div class="pm-c">${cst}${C ? `<a href="/mcontract?id=${esc(C.id)}">계약서 보기 ›</a>` : `<a href="/mcontract?app=${esc(m.appId)}&k=${m.k}">계약서 쓰기 ›</a>`}</div>
           <div class="pm-pass"><span>수강권</span>${m.pass ? `<b>${m.pass}회</b><span>잡은 수업 <b>${m.used}</b> · 남은 <b class="${m.left ? '' : 'z'}">${m.left}</b>회</span>` : '<b class="z">횟수를 골라 주세요</b>'}</div>
-          <div class="seg pm-seg">${[10, 20, 30].map((n) => `<button data-pass="${key}:${n}" class="${m.pass === n ? 'on' : ''}">${n}회</button>`).join('')}<button data-pass="${key}:" class="${m.pass && ![10, 20, 30].includes(m.pass) ? 'on' : ''}">직접</button></div>
+          <div class="seg pm-seg">${[10, 15, 20, 30].map((n) => `<button data-pass="${key}:${n}" class="${m.pass === n ? 'on' : ''}">${n}회</button>`).join('')}<button data-pass="${key}:" class="${m.pass && ![10, 15, 20, 30].includes(m.pass) ? 'on' : ''}">직접</button></div>
           ${!m.uid ? '<p class="hint" style="color:#b45309;margin:8px 0 0">회원님이 아파트홈에 가입해야 수업을 잡을 수 있어요. 가입을 안내해 주세요.</p>' : ''}
           <button class="go pm-go" data-pmbook="${key}" ${m.uid ? '' : 'disabled'}>🗓️ 시간 예약하기</button>
           ${up.length ? `<div class="pm-l"><b>예약된 수업 ${up.length}개</b>${up.map((x) => `<div class="pm-s"><span>${esc(pmDate(x.date, x.start))}</span><button data-pmdel="${esc(x.sid)}">취소</button></div>`).join('')}</div>` : ''}
