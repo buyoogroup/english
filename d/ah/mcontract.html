@@ -169,9 +169,9 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     return `<div class="mdoc" id="doc"><h1>&lt; ${esc(c.title || '피트니스 계약서')} &gt;</h1>
       <table class="mt"><tbody>
         <tr><th>이름</th><td>${esc(c.mname)}</td><th>생년월일</th><td>${esc(birthTxt(c.birth))}</td><th>연락처</th><td>${esc(c.mphone)}</td></tr>
-        <tr><th>동 / 호수</th><td colspan="3">${homeTxt(c)}</td><th>성별</th><td>${ck(c.gender === 'm', '남')}${ck(c.gender === 'f', '여')}</td></tr>
-        <tr><th>수강 종목</th><td>${esc(t.kind)}</td><th>수강 요일</th><td>${esc(t.days || '')}</td><th>수강료</th><td>${esc(won(t.fee))}</td></tr>
-        <tr><th>수업 시간</th><td>${esc(t.time || '')}</td><th>수강 횟수</th><td>${esc(String(t.count || ''))}회</td><th>결제방법</th><td>${ck(t.pay === 'card', '카드')}${ck(t.pay === 'bank', '계좌이체')}</td></tr>
+        <tr><th>동 / 호수</th><td colspan="3">${c.status === 'blank' && !c.mdong && !c.mho ? '' : homeTxt(c)}</td><th>성별</th><td>${ck(c.gender === 'm', '남')}${ck(c.gender === 'f', '여')}</td></tr>
+        <tr><th>수강 종목</th><td>${esc(t.kind)}</td><th>수강 요일</th><td>${esc(t.days || '')}</td><th>수강료</th><td>${t.fee ? esc(won(t.fee)) : ''}</td></tr>
+        <tr><th>수업 시간</th><td>${esc(t.time || '')}</td><th>수강 횟수</th><td>${t.count ? esc(String(t.count)) + '회' : ''}</td><th>결제방법</th><td>${ck(t.pay === 'card', '카드')}${ck(t.pay === 'bank', '계좌이체')}</td></tr>
         <tr><th>시작일</th><td>${esc(ymdDot(t.start))}</td><th>종료일</th><td>${esc(ymdDot(t.end))}</td><th>등록 구분</th><td>${ck(t.reg === 'new', '신규')}${ck(t.reg === 're', '재등록')}</td></tr>
       </tbody></table>
       ${CLAUSES(apt).map(([h, p], i) => `<div class="cl"><h3>● ${esc(h)}</h3><p>${esc(p)}</p><span class="ag">${ck(signed && ag[i] === true, '동의')}${ck(false, '동의하지 않음')}</span></div>`).join('')}
@@ -263,7 +263,19 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
       if (j && j.m) { Object.assign(FORM, { aptId: T.some((a) => a.id === j.m.aptId) ? j.m.aptId : FORM.aptId, name: j.m.name, phone: j.m.phone, dong: j.m.dong, ho: j.m.ho, kind: j.m.kind, reg: 'new', fromApp: app }); }
       else if (j && j.error) toast(j.error);
     }
-    renderNew(); window.scrollTo(0, 0);
+    renderBlank(); window.scrollTo(0, 0);
+  }
+  // 먼저 계약서 원본을 보여 줘요(상담할 때 회원님과 같이 읽기). 다 읽으면 작성으로 넘어가요
+  function renderBlank() {
+    const T = L.apts || [], ap = T.find((x) => x.id === FORM.aptId) || {};
+    const title = (/반도/.test(ap.name || '') ? '반도유보라' : ap.name) + ' 피트니스 계약서';
+    const c = { title, aptName: ap.name, mname: FORM.name, mphone: FORM.phone, mdong: FORM.dong, mho: FORM.ho, status: 'blank', sname: '', terms: { kind: FORM.kind } };
+    $app.innerHTML = head('수강 계약서') + `<div class="box noprint"><h2>계약서를 먼저 같이 읽어 보세요</h2><p>상담할 때 이 화면을 회원님께 보여 드리고, 내용을 함께 확인한 뒤 아래 <b>작성하기</b>를 누르세요.</p>${T.length > 1 ? `<label style="margin-top:10px">단지<select id="bApt">${T.map((a) => `<option value="${esc(a.id)}" ${a.id === FORM.aptId ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>` : ''}</div>` + docHtml(c, true) + `<div class="noprint"><button class="go" id="toForm">✍️ 회원 정보 넣고 작성하기</button><button class="go gh" id="bPrint">빈 계약서 인쇄</button><a class="go gh" href="/mcontract" id="bList">계약서 목록</a></div>`;
+    bindTop();
+    const sel = document.getElementById('bApt'); if (sel) sel.onchange = () => { FORM.aptId = sel.value; renderBlank(); };
+    document.getElementById('toForm').onclick = () => { renderNew(); window.scrollTo(0, 0); };
+    document.getElementById('bPrint').onclick = () => { document.title = title; window.print(); };
+    document.getElementById('bList').onclick = (e) => { e.preventDefault(); history.pushState(null, '', '/mcontract'); VIEW = 'list'; renderList(); };
   }
   function renderNew() {
     const T = L.apts || [];
@@ -289,7 +301,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
         <label style="margin-bottom:4px">기간</label><div class="seg" style="margin-bottom:10px">${[[1, '1개월'], [2, '2개월'], [3, '3개월'], [6, '6개월']].map(([m, t]) => `<button type="button" data-mo="${m}" class="${FORM.end === addMonths(FORM.start, m) ? 'on' : ''}">${t}</button>`).join('')}</div>
         <div class="two"><label>시작일<input type="date" id="fS" value="${esc(FORM.start)}"></label><label>종료일<input type="date" id="fE" value="${esc(FORM.end)}"></label></div></div>
       <div class="box f stp"><h3><em>3</em>담당자 서명</h3><p class="hint" style="margin-bottom:6px">계약서 '담당자' 칸에 들어가요. ${esc(L.myName || '')} 님이 손가락으로 이름을 써 주세요.</p>${padHtml('sPad')}</div>
-      <button class="go" id="prev">계약서 미리 보기</button><button class="go gh" id="back">목록으로</button>`;
+      <button class="go" id="prev">계약서 미리 보기</button><button class="go gh" id="back">계약서 다시 보기</button>`;
     bindTop();
     PADS.s = makePad('sPad');
     $app.querySelectorAll('[data-clr]').forEach((b) => b.onclick = () => PADS.s.clear());
@@ -307,7 +319,7 @@ input,select,textarea{font:inherit;color:var(--text);min-width:0}a{color:inherit
     $app.querySelectorAll('[data-reg]').forEach((b) => b.onclick = () => { readForm(); FORM.reg = b.dataset.reg; reKeep(); });
     $app.querySelectorAll('[data-mo]').forEach((b) => b.onclick = () => { readForm(); FORM.end = addMonths(FORM.start, Number(b.dataset.mo)); reKeep(); });
     const fe = document.getElementById('fF'); fe.oninput = () => { const n = fe.value.replace(/\D/g, '').slice(0, 9); fe.value = n ? Number(n).toLocaleString('ko-KR') : ''; };
-    document.getElementById('back').onclick = () => { history.pushState(null, '', '/mcontract'); VIEW = 'list'; renderList(); };
+    document.getElementById('back').onclick = () => { readForm(); renderBlank(); window.scrollTo(0, 0); };
     document.getElementById('prev').onclick = () => preview();
     function reKeep() { const sy = window.scrollY; re(); window.scrollTo(0, sy); }
   }
