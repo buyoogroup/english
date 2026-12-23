@@ -1,5 +1,5 @@
 // 홈 화면 "시간표 보기" 버튼: 누르면 그 단지의 월별 시간표 이미지를 크게 보여 줘요.
-// 총괄관리자는 같은 화면에서 이번 달·다음 달 시간표 이미지를 올리고 바꿀 수 있어요.
+// 총괄관리자와 그 단지 관리자는 같은 화면에서 달별 시간표 이미지를 올리고 바꿀 수 있어요(서버 ttSet).
 // 저장 위치: 단지(apartments) 정보의 tt 항목 { "2027-01": { url, at, by, name } }
 (function () {
   if (!window.App) return;
@@ -28,6 +28,7 @@
   const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const me = () => (window.Session && Session.get && Session.get()) || null;
   const adm = (u) => !!(u && window.isAdmin && isAdmin(u));
+  const canUp = (u, id) => !!u && (adm(u) || (u.role === 'staff' && u.status === 'approved' && u.aptId === id) || (u.memberships || []).some((m) => m.role === 'staff' && m.status === 'approved' && m.aptId === id));
   const apt = (id) => ((window.db && db().apartments) || []).find((a) => a.id === id);
   const mk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
   const addM = (n) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return mk(d); };
@@ -67,7 +68,7 @@
       const sec = document.querySelector('section.tiles'); if (!sec) return;
       const id = curAptId(), a = apt(id);
       const old = sec.querySelector('.tt-tile');
-      const show = a && (months(a).length || adm(u));
+      const show = a && (months(a).length || canUp(u, id));
       if (!show) { if (old) old.remove(); return; }
       if (old && old.dataset.apt === id) return;
       if (old) old.remove();
@@ -99,7 +100,7 @@
     if (SEL && !list.includes(SEL)) SEL = pick(list);
     const cur = SEL && tt[SEL];
     const nx = addM(1), now = addM(0);
-    const upFor = adm(u) ? (new Date().getDate() >= 15 ? nx : now) : '';
+    const upFor = canUp(u, id) ? (new Date().getDate() >= 15 ? nx : now) : '';
     OV.innerHTML = `<div class="tt-hd"><b>${E(a.name)} 시간표</b><button class="tt-x" aria-label="닫기">✕</button></div>
       ${list.length > 1 ? `<div class="tt-tabs">${list.map((k) => `<button data-m="${k}" class="${k === SEL ? 'on' : ''}">${mLabel(k)}</button>`).join('')}</div>` : ''}
       <div class="tt-bd">
@@ -107,7 +108,7 @@
           <p class="tt-tip">손가락 두 개로 벌리면 크게 볼 수 있어요.</p>
           <a class="tt-big" href="${E(cur.url)}" target="_blank" rel="noopener">${mLabel(SEL)} 시간표 크게 보기</a>`
         : `<div class="tt-empty">아직 올라온 시간표가 없어요.<br>시간표가 나오면 여기서 볼 수 있어요.</div>`}
-        ${adm(u) ? `<div class="tt-adm"><b>시간표 올리기 (총괄관리자만 보여요)</b>
+        ${canUp(u, id) ? `<div class="tt-adm"><b>시간표 올리기 (관리자만 보여요)</b>
           <div class="row"><select class="tt-mon">${[addM(-1), now, nx, addM(2)].map((k) => `<option value="${k}" ${k === (SEL || upFor) ? 'selected' : ''}>${mLabel(k)} 시간표</option>`).join('')}</select>
           <label class="btn tt-up">사진 올리기<input type="file" accept="image/*" hidden class="tt-file"></label>
           ${cur ? '<button class="tt-del">이 달 시간표 빼기</button>' : ''}</div>
@@ -134,7 +135,7 @@
     });
   }
   async function upload(id, mon, file) {
-    const u = me(); if (!file || !adm(u)) return;
+    const u = me(); if (!file || !canUp(u, id)) return;
     if (!/^\d{4}-\d{2}$/.test(mon)) return;
     const a = apt(id); if (!a) return;
     if (a.tt && a.tt[mon] && a.tt[mon].url && !confirm(`${mLabel(mon)} 시간표가 이미 있어요. 새 사진으로 바꿀까요?`)) return;
@@ -147,27 +148,22 @@
       const { error } = await AH.remote.sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
       if (error) throw error;
       const url = AH.remote.sb.storage.from('media').getPublicUrl(path).data.publicUrl;
-      const tt = { ...(a.tt || {}) };
-      // 이전 사진 주소도 기록으로 남겨 둬요
-      const prev = tt[mon] && tt[mon].url ? [{ url: tt[mon].url, at: tt[mon].at, name: tt[mon].name }, ...((tt[mon].prev) || [])].slice(0, 10) : (tt[mon] && tt[mon].prev) || [];
-      tt[mon] = { url, at: new Date().toISOString(), by: u.id, name: String(u.name || '').slice(0, 20), prev };
-      a.tt = tt;
-      window.save && save();
+      const j = await AH.fn('lite', { op: 'ttSet', aptId: id, month: mon, url });
+      a.tt = j.tt;
       SEL = mon; draw(id); addTile();
       window.toast && toast(`${mLabel(mon)} 시간표를 올렸어요`);
     } catch (e) {
       window.toast && toast((e && e.message) || '시간표를 올리지 못했어요', 'err');
     }
   }
-  function remove(id, mon) {
-    const u = me(), a = apt(id); if (!adm(u) || !a || !a.tt || !a.tt[mon]) return;
+  async function remove(id, mon) {
+    const u = me(), a = apt(id); if (!canUp(u, id) || !a || !a.tt || !a.tt[mon]) return;
     if (!confirm(`${mLabel(mon)} 시간표를 빼요. 입주민 화면에서도 안 보여요. 뺄까요?`)) return;
-    const tt = { ...a.tt };
-    // 사진 주소는 지우지 않고 숨김 기록으로 남겨요
-    tt[mon] = { url: '', at: new Date().toISOString(), by: u.id, name: String(u.name || '').slice(0, 20), prev: [{ url: a.tt[mon].url, at: a.tt[mon].at, name: a.tt[mon].name }, ...(a.tt[mon].prev || [])].slice(0, 10) };
-    a.tt = tt; window.save && save();
-    SEL = ''; draw(id); addTile();
-    window.toast && toast('시간표를 뺐어요');
+    try {
+      const j = await AH.fn('lite', { op: 'ttSet', aptId: id, month: mon, del: true });
+      a.tt = j.tt; SEL = ''; draw(id); addTile();
+      window.toast && toast('시간표를 뺐어요');
+    } catch (e) { window.toast && toast((e && e.message) || '시간표를 빼지 못했어요', 'err'); }
   }
 
   window.TT = { open, curAptId };
